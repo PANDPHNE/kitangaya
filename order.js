@@ -48,7 +48,7 @@
   /* ── the GET NOW flow ── */
   var S = null;
   function start(o) {
-    if (!o) return; ev('order_start', o.code);
+    if (!o) return; if (window.KA_SOLD && window.KA_SOLD.set[o.code]) { toast('SOLD na po ang unit na ito 💚 Pili po kayo ng iba.'); return; } ev('order_start', o.code);
     var n = num(o); S = { o: o, n: n, step: 1, cour: '', far: false, agree: false, f: {}, shot: null, map: null };
     var d = $e('div', 'pp ord'); d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Order ' + o.code);
     d.innerHTML = '<div class="ppbar"><button class="back" data-x="close">← Back to phone</button><span class="sp"></span><img class="olg" src="assets/logo.png" alt="Kitang Aya Phoneshop"></div><div class="ppin" style="max-width:720px"><div class="ostep" id="ost"></div><div id="obody"></div></div>';
@@ -136,7 +136,7 @@
     var o = S.o, body = { t: 'order', s: SID, code: o.code, item: model(o) + (o.storage ? ' ' + o.storage : ''), price: S.n, dp: dpFor(S.n, c, S.far), courier: COUR[c].t + ' · ' + COUR[c].tag, far: S.far, f: S.f, shot: S.shot, map: S.map, page: location.href };
     if (!URL_) { bt.disabled = false; bt.textContent = '✅ Send order'; return bad('Hindi pa naka-set ang order system. Paki-message po kami sa Messenger.'); }
     fetch(URL_, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }).then(function (j) {
-      if (!j || !j.ok) throw new Error((j && j.error) || 'not saved'); S.id = j.id; ev('order_sent', o.code); flush(); S.step = 7; render();
+      if (j && j.sold && window.KA_SOLD) { window.KA_SOLD.hide([o.code]); } if (!j || !j.ok) throw new Error((j && j.error) || 'not saved'); S.id = j.id; ev('order_sent', o.code); flush(); S.step = 7; render();
     }).catch(function (e) { bt.disabled = false; bt.textContent = '✅ Send order'; bad('Hindi na-send (' + e.message + '). Subukan ulit, o i-message po kami kasama ang screenshot.'); });
   }
   function done() {
@@ -159,7 +159,9 @@
   /* ── hook into the phone page: GET NOW button + stats ── */
   /* app.js calls this right after a phone page opens (d = the page element) */
   window.KA_AFTER_OPEN = function (o, PP) {
-    if (!o || !PP) return; CUR = { code: o.code, k: 0 }; ev('open', o.code);
+    if (!o || !PP) return;
+    PP.setAttribute('data-code', o.code);   // Nov 30: SOLD check every time a phone page opens
+    var KS = window.KA_SOLD; if (KS) { if (KS.set[o.code]) KS.mark(PP); else KS.ask([o.code]).then(function (l) { if (l.length) KS.hide(l); }); } CUR = { code: o.code, k: 0 }; ev('open', o.code);
     var pb = PP.querySelector('.pbig'); if (pb) { var nm = A.nice ? A.nice(model(o)) : model(o), tg = o.tags || [], rows = [];
       rows.push(['📱', 'Model', nm]);
       if (o.storage) rows.push(['💾', 'Memory · storage', x(o.storage)]);

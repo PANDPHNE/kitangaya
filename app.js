@@ -169,7 +169,15 @@ $('ft').innerHTML='<b style="font-size:1.15rem;color:#B9F227">'+esc(C.SHOP_NAME|
 fetch('data/catalog.json',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(d){ALL=d.items||[];
   var up=d.updated?new Date(d.updated):null,wp=ALL.filter(function(o){return o.front}).length;
   $('sub').innerHTML='<b style="color:#B9F227">'+ALL.length+' phones</b> available now'+(up?' · updated '+up.toLocaleTimeString('en-PH',{hour:'numeric',minute:'2-digit'}):'');
-  quick();draw();var h=location.hash.slice(1).toUpperCase();if(h){var o=ALL.find(function(x){return x.code===h});if(o){try{history.replaceState(null,'',location.pathname)}catch(e){}open(o)}}})
+  quick();draw();soldSweep();setInterval(soldSweep,90000);var h=location.hash.slice(1).toUpperCase();if(h){var o=ALL.find(function(x){return x.code===h});if(o){try{history.replaceState(null,'',location.pathname)}catch(e){}open(o)}}})
  .catch(function(){$('sub').textContent='Could not load the phones. Please refresh the page.'});
+/* Nov 30 · SOLD is immediate: ask the shop which of these phones were just encoded as sold (Shop Circle › _SOLD NOW, ~1 min after the sale) and hide them. */
+var SOLDSET={};
+function soldAsk(codes){var u=(C.ORDER||{}).URL;if(!u||!codes.length)return Promise.resolve([]);return fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({t:'sold',codes:codes})}).then(function(r){return r.json()}).then(function(j){return (j&&j.ok&&j.sold)||[]}).catch(function(){return []})}
+function soldHide(list){if(!list.length)return;list.forEach(function(c){SOLDSET[c]=1});var before=ALL.length;ALL=ALL.filter(function(o){return !SOLDSET[o.code]});if(ALL.length!==before){var s=$('sub');if(s)s.innerHTML=s.innerHTML.replace(/\d+ phones/,ALL.length+' phones');draw(true)}
+ var pp=document.querySelector('.pp:not(.ord)'),k=pp&&pp.getAttribute('data-code');if(k&&SOLDSET[k])soldMark(pp)}
+function soldMark(pp){if(!pp||pp.querySelector('.osold'))return;var cta=pp.querySelector('.cta');var b=document.createElement('div');b.className='osold';b.innerHTML='<b>SOLD na po ang unit na ito 💚</b><span>Naunahan na po — tingnan ang ibang units na available pa.</span>';if(cta){cta.parentNode.insertBefore(b,cta);cta.style.display='none'}else pp.appendChild(b);[].forEach.call(pp.querySelectorAll('[data-a=reserve],.btn.get'),function(x){x.style.display='none'})}
+function soldSweep(){soldAsk(ALL.map(function(o){return o.code})).then(soldHide)}
+window.KA_SOLD={ask:soldAsk,set:SOLDSET,mark:soldMark,hide:soldHide};
 window.KA_APP={nice:nice,num:num,model:model,phone:phone,condRows:condRows,copyTxt:copyTxt,mUrl:mUrl,toast:toast,specs:specs,save:save,soon:soon};
 })();
