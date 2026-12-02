@@ -1,7 +1,7 @@
 name: Update catalog
 on:
   schedule:
-    - cron: '25 * * * *'      # every hour (a few minutes after the Google side publishes)
+    - cron: '25,55 * * * *'   # twice an hour (GitHub often skips timed runs; the posting app's progress bar shows what is live)
   workflow_dispatch: {}        # "Run workflow" button for an update right now
   push:
     branches: [main]
@@ -13,7 +13,7 @@ concurrency: { group: pages, cancel-in-progress: false }
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     environment: { name: github-pages, url: '${{ steps.deploy.outputs.page_url }}' }
     steps:
       - uses: actions/checkout@v4

@@ -44,9 +44,9 @@ async function storageAbout() {
   const todo = []; for (const o of cat.items) if (o.front && sa[o.code]) sa[o.code].forEach((id, j) => todo.push([o, j ? 'A' : 'S', id]));
   const done = p => exists(p), need = [];
   for (const t of todo) { const id = t[2]; if (!(await done(`cache/${id}-pf.jpg`)) && !(await done(`cache/${id}-skip`))) need.push(t); }
-  let made = 0, skipped = 0; const MAX = 60, T0 = Date.now();
+  let made = 0, skipped = 0; const MAX = 400, T0 = Date.now();   // Dec 3: clear the backlog in one run (runs can be hours apart)
   for (let i = 0; i < Math.min(need.length, MAX); i += 4) {
-    if (Date.now() - T0 > 12 * 60e3) { console.log('time limit reached — the rest continue next hour'); break; }
+    if (Date.now() - T0 > 25 * 60e3) { console.log('time limit reached — the rest continue next hour'); break; }
     const part = need.slice(i, Math.min(i + 4, MAX)); let ph = {};
     console.log(`fetching ${i + 1}–${i + part.length} of ${Math.min(need.length, MAX)} · ${Math.round((Date.now() - T0) / 1000)}s`);
     try { ph = (await wpost({ t: 'ph', k: KEY, ids: part.map(t => t[2]) })).ph || {}; } catch (e) { console.warn('fetch ' + e.message); continue; }
