@@ -33,7 +33,9 @@ function ranked() {
   if (!lo && !hi && BUD) { lo = BUD[1]; hi = BUD[2]; }
   if (LIKE && !lo && !hi) { var p = num(LIKE); lo = Math.max(0, p - Math.max(2500, p * .25)); hi = p + Math.max(2500, p * .25); }
   var mid = LIKE ? num(LIKE) : hi >= 1e9 ? lo * 1.2 : (lo + (hi || lo * 2)) / 2, lb = LIKE ? String(LIKE.brand).toLowerCase() : '';
-  return ALL.filter(function (o) { var n = num(o); return n && o.front && (!LIKE || o.code !== LIKE.code) && (!lo || n >= lo) && (!hi || n <= hi) && brandOk(o) && useOk(o); })
+  var lt = LIKE ? tag(LIKE, 'TABLET') : null, base = ALL.filter(function (o) { var n = num(o); return n && o.front && (!LIKE || o.code !== LIKE.code) && (!lo || n >= lo) && (!hi || n <= hi) && brandOk(o) && useOk(o); });
+  if (LIKE) { var same = base.filter(function (o) { return tag(o, 'TABLET') === lt; }); if (same.length) base = same; }   // Dec 7: a sold tablet gets tablets, a sold phone gets phones
+  return base
     .sort(function (a, b) {
       if (USE === 'cheap') return num(a) - num(b);
       var sb = lb ? (String(b.brand).toLowerCase() === lb) - (String(a.brand).toLowerCase() === lb) : 0;
