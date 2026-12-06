@@ -57,10 +57,30 @@ function Qsel(){return QUICK.find(function(x){return x.k===QSEL})}
 /* ── list page ── */
 var IO=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;IO.unobserve(e.target);var cv=e.target,o=ALL[cv.dataset.i];
   Promise.all([img('img/t/'+o.code+'-F.jpg'),img('img/t/'+o.code+'-B.jpg'),kpFontsReady()]).then(function(im){kpDrawCard(cv,im[0],im[1],o,o.layout,600)}).catch(function(){})})},{rootMargin:'600px'});
-function list(){var q=$('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean),Q=Qsel(),so=$('so').value;
+/* Dec 7 · smart search: item codes (KA1234, ka 1234, 1234, several at once), prices (under 10k, 10-15k, 12,000), Taglish keywords and short names */
+var SYN={iphone:['iphone','apple'],ip:['iphone','apple'],apple:['iphone','apple'],sam:['samsung'],samsung:['samsung'],ss:['samsung'],tab:['tablet','tab','ipad'],tablet:['tablet','tab','ipad'],ipad:['ipad','tablet'],
+  promax:['pro max','promax'],pm:['pro max','promax'],ultra:['ultra'],plus:['plus','+'],gaming:['gaming'],game:['gaming'],pang:[],ml:['gaming'],cod:['gaming'],camera:['camera'],cam:['camera'],
+  clean:['no issue'],malinis:['no issue'],noissue:['no issue'],walangissue:['no issue'],defect:['with issue'],sira:['with issue'],mayissue:['with issue'],withissue:['with issue'],mamaw:['with issue'],
+  lcd:['lcd','display','screen'],screen:['lcd','display','screen'],display:['lcd','display','screen'],crack:['crack'],basag:['crack'],dent:['dent'],gasgas:['scratch'],scratch:['scratch'],battery:['battery','bh'],bh:['battery','bh'],
+  black:['black'],white:['white'],blue:['blue'],green:['green'],gold:['gold'],purple:['purple','violet','lavender'],pink:['pink','rose'],gray:['gray','grey','graphite'],grey:['gray','grey','graphite'],silver:['silver']};
+var FILL=/^(po|yung|ung|ang|ng|na|pa|pls|please|lang|for|the|a|an|mga|sa|may|meron|available|avail|hm|magkano|price|phone|cp|unit|budget|ko|ni|si|or|and|with|w|gusto|need|want)$/;
+function kn(s){var m=String(s).replace(/,/g,'').match(/^₱?(\d+(?:\.\d+)?)(k)?$/i);return m?Number(m[1])*(m[2]||Number(m[1])<200?1000:1):0}
+function qparse(raw){var s=raw.toLowerCase().replace(/[₱,]/g,'').trim(),r={codes:[],lo:0,hi:0,words:[]};if(!s)return r;
+  s=s.replace(/\bka\s*-?\s*(\d{2,6})\b/g,function(x,n){r.codes.push('KA'+n);return ' '});
+  s=s.replace(/\b(\d+(?:\.\d+)?k?)\s*(?:-|to|hanggang)\s*(\d+(?:\.\d+)?k?)\b/g,function(x,a,b){r.lo=kn(a);r.hi=kn(b);return ' '});
+  s=s.replace(/\b(?:under|below|less than|max|hanggang|up to|baba|pababa|<)\s*(\d+(?:\.\d+)?k?)\b/g,function(x,a){r.hi=kn(a);return ' '});
+  s=s.replace(/\b(?:above|over|more than|min|taas|pataas|>)\s*(\d+(?:\.\d+)?k?)\b/g,function(x,a){r.lo=kn(a);return ' '});
+  s=s.replace(/\b(\d+(?:\.\d+)?)k\b/g,function(x,a){var n=Number(a)*1000;r.lo=r.lo||n*.85;r.hi=r.hi||n*1.1;return ' '});
+  s=s.replace(/\b(\d{4,6})\b/g,function(x,n){if(Number(n)>=1000&&Number(n)<=200000&&!ALL.some(function(o){return o.code==='KA'+n})){r.lo=r.lo||Number(n)*.9;r.hi=r.hi||Number(n)*1.1}else r.codes.push('KA'+n);return ' '});
+  s=s.replace(/\bno issue\b|\bwalang issue\b/g,' noissue ').replace(/\bwith issue\b|\bmay issue\b/g,' withissue ').replace(/\bpro max\b/g,' promax ').replace(/\b(\d+)\s*(gb|tb)\b/g,'$1$2');
+  r.words=s.split(/\s+/).filter(function(w){return w&&!FILL.test(w)});return r}
+function hit(hay,h2,w){var v=SYN[w]||[w];if(/^\d+$/.test(w))v=[w+'gb',w];if(!v.length)return true;return v.some(function(x){return hay.indexOf(x)>=0||h2.indexOf(x.replace(/\s/g,''))>=0})}
+function list(){var QP=qparse($('q').value),Q=Qsel(),so=$('so').value;
   var FL=fval();
   var l=ALL.filter(function(o){if(SAVEDONLY&&!isSaved(o.code))return false;if(!fok(o,FL))return false;var hay=(o.code+' '+o.brand+' '+o.unit+' '+o.storage+' '+o.color+' '+(o.diag||'')+' '+(o.tags||[]).join(' ')+' '+(noIssue(o)?'no issue':'with issue')).toLowerCase(),h2=hay.replace(/\s/g,'');
-    return q.every(function(w){return hay.indexOf(w)>=0||h2.indexOf(w)>=0})&&(!Q||Q.f(o))});
+    if(QP.codes.length&&!QP.words.length&&!QP.lo&&!QP.hi)return QP.codes.some(function(c){return o.code===c||o.code.indexOf(c)===0})&&(!Q||Q.f(o));
+    if(QP.codes.length&&QP.codes.indexOf(o.code)<0)return false;var n=num(o);if(QP.lo&&(!n||n<QP.lo))return false;if(QP.hi&&(!n||n>QP.hi))return false;
+    return QP.words.every(function(w){return hit(hay,h2,w)})&&(!Q||Q.f(o))});
   var by={lo:function(a,b){return (num(a)||1e9)-(num(b)||1e9)},hi:function(a,b){return num(b)-num(a)},new:function(a,b){return kpNumTxt(b.code)-kpNumTxt(a.code)},save:function(a,b){return ((save(b)||{}).s||0)-((save(a)||{}).s||0)},
     best:function(a,b){return (b.front?1:0)-(a.front?1:0)||(num(b)?1:0)-(num(a)?1:0)||kpNumTxt(b.code)-kpNumTxt(a.code)}};
   return l.sort(by[so]||by.best)}
@@ -87,6 +107,7 @@ function draw(keep){var l=list(),Q=Qsel(),q=$('q').value.trim();if(!keep)SHOWN=P
   $('rh').innerHTML='<span class="n">'+l.length+' phone'+(l.length===1?'':'s')+'</span>'+af.join('')+(af.length>1?'<button class="lnk" data-x="all">Clear all</button>':'');
   [].forEach.call($('rh').querySelectorAll('[data-x]'),function(b){b.onclick=function(){var x=b.dataset.x;if(x==='saved'||x==='all')SAVEDONLY=false;if(x==='q'||x==='all'){QSEL='';$('so').value='best'}if(x==='s'||x==='all')$('q').value='';if(x==='f'||x==='all'){['fmin','fmax','fbr','fst','fcd','fuse'].forEach(function(i){if($(i))$(i).value=''});fcount()}quick();draw()}});
   $('none').hidden=!!l.length;$('none').innerHTML=SAVEDONLY?'No saved phones yet. Tap the ♡ on any phone to keep it here.':'Nothing like that right now.<br><br><button class="btn p" id="nf">Tell us what you need — we\'ll message you</button>';
+  var qc=qparse($('q').value).codes;if(!l.length&&qc.length)$('none').innerHTML='<b>'+esc(qc.join(', '))+'</b> is sold or not posted yet.<br><br><a class="btn p" href="reco.html?like='+encodeURIComponent(qc[0])+'">🎯 See the 3 closest phones →</a>';
   if($('nf'))$('nf').onclick=function(){openForm(null,'Looking for a phone (not listed)')};
   $('grid').innerHTML=l.slice(0,SHOWN).map(function(o){return card(o,ALL.indexOf(o))}).join('');wire($('grid'));
   $('more').hidden=l.length<=SHOWN;$('prog').textContent=l.length>SHOWN?'Showing '+SHOWN+' of '+l.length:''}
