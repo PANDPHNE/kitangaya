@@ -153,6 +153,27 @@ footer h3{margin:16px 0 6px;font-size:1rem;color:var(--lime)}footer ol{margin:0;
 .odp{background:var(--g);color:#fff;border-radius:16px;padding:16px;text-align:center;margin:12px 0}.odp b{display:block;font-size:2.2rem;color:var(--lime);letter-spacing:-.02em}.odp small{display:block;opacity:.9}.odp.sm b{font-size:1.6rem}
 .otier{margin:8px 0;font-size:.9rem}.otier summary{cursor:pointer;font-weight:700;color:var(--g)}.otier table{width:100%;border-collapse:collapse;margin-top:6px;background:#fff;border-radius:10px}.otier td{padding:6px 10px;border-bottom:1px solid var(--line)}.otier td:last-child{text-align:right;font-weight:700}
 .ochk{display:flex;gap:10px;align-items:flex-start;background:#fff;border:2px solid var(--g);border-radius:14px;padding:14px;margin:12px 0;font-size:.95rem;cursor:pointer}.ochk input{width:24px;height:24px;flex:none;accent-color:var(--g)}
+/* Dec 7 · 3D checkout: floating unit card (tilts with finger / phone), layered cards, steps flip in */
+.ord .ppin{perspective:1200px}
+.o3d{perspective:900px;margin:4px 0 12px}.o3in{transform:rotateX(4deg) rotateY(-6deg);transform-style:preserve-3d;transition:transform .25s ease-out;background:linear-gradient(155deg,#fff,#F3EFE7);border-radius:20px;padding:12px;
+ box-shadow:0 1px 0 #fff inset,0 18px 40px -12px rgba(11,61,46,.35),0 4px 10px rgba(0,0,0,.06)}
+.o3in .oitem{transform:translateZ(30px)}.o3in .oitem img{box-shadow:0 12px 24px -8px rgba(0,0,0,.35)}.o3in .otrust{transform:translateZ(18px)}
+.ord .obox,.ord .odp,.ord .ourge{box-shadow:0 10px 24px -14px rgba(11,61,46,.35),0 2px 6px rgba(0,0,0,.05)}
+.ord .odp{background:linear-gradient(160deg,#145440,#0B3D2E);box-shadow:0 16px 30px -12px rgba(11,61,46,.6)}
+.ord .btn.p{box-shadow:0 6px 0 #062A1F,0 12px 20px -8px rgba(0,0,0,.35);transform:translateY(-2px);transition:transform .08s,box-shadow .08s}.ord .btn.p:active{transform:translateY(2px);box-shadow:0 2px 0 #062A1F}
+.oflip{animation:oflip .45s cubic-bezier(.2,.8,.2,1)}@keyframes oflip{from{opacity:0;transform:rotateY(-14deg) translateX(30px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.oflip{animation:none}.o3in{transform:none!important}}
+.ourge{background:linear-gradient(135deg,#0B3D2E,#145440);color:#fff;border-radius:16px;padding:14px 16px;margin:4px 0 10px}.ourge b{display:block;color:var(--lime);font-size:1.05rem}.ourge span{font-size:.92rem;opacity:.95}.ourge span b{display:inline;color:#fff;font-size:inherit}
+.olive{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:5px 12px;font-size:.82rem;font-weight:700;color:#1E7B45;margin-bottom:8px}.olive i{width:9px;height:9px;border-radius:50%;background:#22C55E;box-shadow:0 0 0 0 rgba(34,197,94,.6);animation:pulse 1.6s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+.osent{background:#EEF6E0;border-radius:12px;padding:10px 12px;margin-bottom:10px;color:var(--g)}
+.ogone{background:#fff;border-radius:18px;padding:18px 16px;text-align:center;box-shadow:var(--sh);margin:8px 0;animation:shake .5s ease-in-out}.ogone .gb{font-size:3rem;line-height:1}.ogone h2{margin:6px 0;color:#C0262D;font-size:1.35rem;letter-spacing:-.01em}.ogone.ok h2{color:var(--g)}
+.ogone p{margin:4px 0 10px}.ogone h3{margin:14px 0 8px;text-align:left}.ogone .btn{width:100%;margin-top:8px}
+.opaid{background:#FFF4DB;border-radius:12px;padding:10px 12px;text-align:left;font-size:.92rem;margin:8px 0}
+.ogl{display:grid;gap:8px}.ogi{display:flex;align-items:center;gap:10px;background:#F7F4EE;border:2px solid transparent;border-radius:14px;padding:8px;text-align:left;cursor:pointer;font:inherit;color:inherit}.ogi:hover{border-color:var(--g)}
+.ogi img{width:64px;height:64px;border-radius:10px;object-fit:cover;background:#E9E3D9}.ogi span{flex:1;min-width:0}.ogi b{display:block}.ogi small{display:block;color:var(--mut)}.ogi i{font-style:normal;font-weight:800;color:var(--g)}.ogi em{font-style:normal;font-weight:800;color:var(--g);font-size:.85rem}
+@keyframes shake{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+@media(prefers-reduced-motion:reduce){.ogone{animation:none}.olive i{animation:none}}
 .otrust{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}.otrust span{background:#EEF6E0;color:var(--g);border-radius:99px;padding:4px 10px;font-size:.8rem;font-weight:700}
 .osum{border:1px solid var(--line);border-radius:12px;overflow:hidden}.osum div{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;border-top:1px solid var(--line);font-size:.92rem}.osum div:first-child{border-top:0}
 .osum .hl{background:#EEF6E0}.osum .hl b{color:var(--g);font-size:1.15rem}.osum.muted{padding:12px;color:var(--mut);border-style:dashed}
