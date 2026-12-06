@@ -42,6 +42,16 @@ header{background:var(--g);color:#fff}
 .q .i{font-size:1.55rem;line-height:1;flex:0 0 auto}.q small{display:block;font-weight:500;color:var(--mut);font-size:.78rem;margin-top:1px}
 .q.on{border-color:var(--g);background:#EEF6E0}
 @media(max-width:699px){.quick{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 8px;margin:0 -16px;padding-left:16px;scrollbar-width:none;mask-image:linear-gradient(90deg,#000 88%,transparent)}.quick::-webkit-scrollbar{display:none}.q{flex:0 0 46%;scroll-snap-align:start}}
+/* more filters */
+.flt{margin-top:12px;background:#fff;border-radius:var(--r);box-shadow:var(--sh);padding:0 14px}.flt summary{cursor:pointer;font-weight:800;min-height:48px;display:flex;align-items:center;gap:8px}
+.flt summary b{background:var(--g);color:var(--lime);border-radius:99px;padding:0 8px;font-size:.8rem}
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding:0 0 14px;align-items:end}
+.fg label{display:flex;flex-direction:column;gap:4px;font-size:.8rem;font-weight:700;color:var(--mut)}
+.fg input,.fg select{height:44px;border:2px solid #D8D1C6;border-radius:12px;padding:0 10px;background:#fff;font-weight:600;color:var(--ink)}
+/* send kit */
+.kitp{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:8px}.kitp button{position:relative;border:2px solid var(--line);border-radius:10px;padding:0;aspect-ratio:1/1;overflow:hidden;background:#E9E3D9;cursor:pointer}
+.kitp img{width:100%;height:100%;object-fit:cover}.kitp span{position:absolute;left:0;right:0;bottom:0;background:rgba(11,61,46,.85);color:#fff;font-size:.62rem;font-weight:800;padding:2px 0}
+.kit .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.kit .btn{font-size:.85rem}
 /* results bar + applied filters */
 .rh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:22px 0 12px}
 .rh .n{font-weight:800;font-size:1.1rem}
@@ -183,12 +193,19 @@ a.hbtn{text-decoration:none;display:inline-flex;align-items:center}
  <div class="trust" id="trust"></div>
 </div></header>
 <div class="sbar"><div class="wrap"><form class="srch" id="sf" role="search">
- <div class="sbox"><label class="vh" for="q">Search phones</label><input id="q" type="search" placeholder="Search model, e.g. S23 Ultra" autocomplete="off" enterkeyhint="search"><button type="submit" aria-label="Search">Search</button></div>
+ <div class="sbox"><label class="vh" for="q">Search phones</label><input id="q" type="search" placeholder="Model, code or condition · e.g. S23 Ultra, KA1234, no issue" autocomplete="off" enterkeyhint="search"><button type="submit" aria-label="Search">Search</button></div>
  <label class="vh" for="so">Sort</label><select id="so"><option value="best">Best match</option><option value="lo">Lowest price</option><option value="hi">Highest price</option><option value="new">Newest</option></select>
 </form></div></div>
 <main class="wrap">
  <div class="sec"><h2>What are you looking for?</h2><small>Tap one</small></div>
  <div class="quick" id="quick"></div>
+ <details class="flt" id="flt"><summary>⚙️ More filters <span id="fltN"></span></summary><div class="fg">
+  <label>Price from<input id="fmin" inputmode="numeric" placeholder="₱ min"></label><label>to<input id="fmax" inputmode="numeric" placeholder="₱ max"></label>
+  <label>Brand<select id="fbr"><option value="">Any</option><option value="samsung">Samsung</option><option value="iphone">iPhone</option><option value="other">Other brands</option><option value="tablet">Tablets</option></select></label>
+  <label>Storage<select id="fst"><option value="">Any</option><option>64GB</option><option>128GB</option><option>256GB</option><option>512GB</option><option>1TB</option></select></label>
+  <label>Condition<select id="fcd"><option value="">Any</option><option value="ok">No issue</option><option value="issue">With issue (lower price)</option></select></label>
+  <label>Best for<select id="fuse"><option value="">Any</option><option value="GAMING">Gaming</option><option value="CAMERA">Camera</option></select></label>
+  <button type="button" class="lnk" id="fclr">Clear filters</button></div></details>
  <div class="rh" id="rh"></div>
  <div class="grid" id="grid"></div>
  <div class="empty" id="none" hidden></div>

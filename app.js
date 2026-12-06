@@ -58,11 +58,21 @@ function Qsel(){return QUICK.find(function(x){return x.k===QSEL})}
 var IO=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;IO.unobserve(e.target);var cv=e.target,o=ALL[cv.dataset.i];
   Promise.all([img('img/t/'+o.code+'-F.jpg'),img('img/t/'+o.code+'-B.jpg'),kpFontsReady()]).then(function(im){kpDrawCard(cv,im[0],im[1],o,o.layout,600)}).catch(function(){})})},{rootMargin:'600px'});
 function list(){var q=$('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean),Q=Qsel(),so=$('so').value;
-  var l=ALL.filter(function(o){if(SAVEDONLY&&!isSaved(o.code))return false;var hay=(o.code+' '+o.brand+' '+o.unit+' '+o.storage+' '+o.color).toLowerCase(),h2=hay.replace(/\s/g,'');
+  var FL=fval();
+  var l=ALL.filter(function(o){if(SAVEDONLY&&!isSaved(o.code))return false;if(!fok(o,FL))return false;var hay=(o.code+' '+o.brand+' '+o.unit+' '+o.storage+' '+o.color+' '+(o.diag||'')+' '+(o.tags||[]).join(' ')+' '+(noIssue(o)?'no issue':'with issue')).toLowerCase(),h2=hay.replace(/\s/g,'');
     return q.every(function(w){return hay.indexOf(w)>=0||h2.indexOf(w)>=0})&&(!Q||Q.f(o))});
   var by={lo:function(a,b){return (num(a)||1e9)-(num(b)||1e9)},hi:function(a,b){return num(b)-num(a)},new:function(a,b){return kpNumTxt(b.code)-kpNumTxt(a.code)},save:function(a,b){return ((save(b)||{}).s||0)-((save(a)||{}).s||0)},
     best:function(a,b){return (b.front?1:0)-(a.front?1:0)||(num(b)?1:0)-(num(a)?1:0)||kpNumTxt(b.code)-kpNumTxt(a.code)}};
   return l.sort(by[so]||by.best)}
+/* Dec 7 · more filters (combine with the quick picks and the search) */
+function nv(i){return Number(String(($(i)||{}).value||'').replace(/[^\d]/g,''))||0}
+function fval(){return {lo:nv('fmin'),hi:nv('fmax'),br:($('fbr')||{}).value||'',st:($('fst')||{}).value||'',cd:($('fcd')||{}).value||'',use:($('fuse')||{}).value||''}}
+function fok(o,f){var n=num(o),s=(o.brand+' '+o.unit).toLowerCase(),ip=tag(o,'IPHONE')||/iphone|apple/.test(s),tb=tag(o,'TABLET');
+  if(f.lo&&(!n||n<f.lo))return false;if(f.hi&&(!n||n>f.hi))return false;
+  if(f.br&&!(f.br==='samsung'?/samsung/.test(s)&&!tb:f.br==='iphone'?ip:f.br==='tablet'?tb:!/samsung/.test(s)&&!ip&&!tb))return false;
+  if(f.st&&String(o.storage||'').toUpperCase().replace(/\s/g,'').indexOf(f.st)<0)return false;
+  if(f.cd&&(f.cd==='ok')!==noIssue(o))return false;if(f.use&&!tag(o,f.use))return false;return true}
+function fcount(){var f=fval(),n=[f.lo||f.hi,f.br,f.st,f.cd,f.use].filter(Boolean).length;$('fltN').innerHTML=n?'<b>'+n+' on</b>':'';return n}
 function card(o,i){return '<article class="it" data-i="'+i+'" tabindex="0" role="button" aria-label="'+esc(model(o)+' '+(o.storage||'')+', '+(num(o)?peso(num(o)):'price on request')+', code '+o.code)+'">'+
   (o.front?'<canvas data-i="'+i+'" width="600" height="600" aria-hidden="true"></canvas>':'<div class="ph" aria-hidden="true"><b>'+esc(o.code)+'</b><span>Photos coming soon</span></div>')+
   '<button class="heart'+(isSaved(o.code)?' on':'')+'" data-s="'+esc(o.code)+'" aria-label="Save '+esc(o.code)+'" aria-pressed="'+isSaved(o.code)+'">'+(isSaved(o.code)?'♥':'♡')+'</button>'+
@@ -73,9 +83,9 @@ function wire(root){[].forEach.call(root.querySelectorAll('canvas[data-i]'),func
   [].forEach.call(root.querySelectorAll('.it'),function(d){d.onclick=function(e){var h=e.target.closest('.heart');if(h){e.stopPropagation();var on=toggleSave(h.dataset.s);h.classList.toggle('on',on);h.textContent=on?'♥':'♡';h.setAttribute('aria-pressed',on);return}open(ALL[d.dataset.i])};
     d.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open(ALL[d.dataset.i])}}})}
 function draw(keep){var l=list(),Q=Qsel(),q=$('q').value.trim();if(!keep)SHOWN=PAGE;
-  var af=[];if(SAVEDONLY)af.push('<button class="af" data-x="saved">♥ Saved <i>✕</i></button>');if(Q)af.push('<button class="af" data-x="q">'+Q.i+' '+esc(Q.t)+' <i>✕</i></button>');if(q)af.push('<button class="af" data-x="s">“'+esc(q)+'” <i>✕</i></button>');
+  var af=[];if(SAVEDONLY)af.push('<button class="af" data-x="saved">♥ Saved <i>✕</i></button>');if(Q)af.push('<button class="af" data-x="q">'+Q.i+' '+esc(Q.t)+' <i>✕</i></button>');if(q)af.push('<button class="af" data-x="s">“'+esc(q)+'” <i>✕</i></button>');if($('fltN')&&fcount())af.push('<button class="af" data-x="f">⚙️ '+fcount()+' filter'+(fcount()>1?'s':'')+' <i>✕</i></button>');
   $('rh').innerHTML='<span class="n">'+l.length+' phone'+(l.length===1?'':'s')+'</span>'+af.join('')+(af.length>1?'<button class="lnk" data-x="all">Clear all</button>':'');
-  [].forEach.call($('rh').querySelectorAll('[data-x]'),function(b){b.onclick=function(){var x=b.dataset.x;if(x==='saved'||x==='all')SAVEDONLY=false;if(x==='q'||x==='all'){QSEL='';$('so').value='best'}if(x==='s'||x==='all')$('q').value='';quick();draw()}});
+  [].forEach.call($('rh').querySelectorAll('[data-x]'),function(b){b.onclick=function(){var x=b.dataset.x;if(x==='saved'||x==='all')SAVEDONLY=false;if(x==='q'||x==='all'){QSEL='';$('so').value='best'}if(x==='s'||x==='all')$('q').value='';if(x==='f'||x==='all'){['fmin','fmax','fbr','fst','fcd','fuse'].forEach(function(i){if($(i))$(i).value=''});fcount()}quick();draw()}});
   $('none').hidden=!!l.length;$('none').innerHTML=SAVEDONLY?'No saved phones yet. Tap the ♡ on any phone to keep it here.':'Nothing like that right now.<br><br><button class="btn p" id="nf">Tell us what you need — we\'ll message you</button>';
   if($('nf'))$('nf').onclick=function(){openForm(null,'Looking for a phone (not listed)')};
   $('grid').innerHTML=l.slice(0,SHOWN).map(function(o){return card(o,ALL.indexOf(o))}).join('');wire($('grid'));
@@ -96,6 +106,9 @@ function open(o,noPush){if(!o)return;close(true);var i=ALL.indexOf(o),p=phone(),
      (p?'<div class="row"><a class="btn o" href="tel:'+p+'">📞 Call</a><a class="btn o" href="sms:'+p+'?body='+encodeURIComponent(mText(o))+'">✉ Text</a></div>':'')+'</div>'+
    '<div class="promises">'+(C.PROMISES||[]).map(function(x){return '<div>'+esc(x)+'</div>'}).join('')+'</div>'+
    condBox(o)+
+   '<div class="box kit"><h3>📤 Send this phone</h3><p class="ps" style="margin:0 0 8px">For staff and for sharing: the photos, price, condition and how to order, ready to paste in Messenger / Business Suite.</p>'+
+   '<div class="kitp" id="kitp"></div><div class="row2"><button class="btn p" data-a="kshare">📤 Share all photos + details</button><button class="btn o" data-a="ktext">📋 Copy details</button></div>'+
+   '<div class="row2"><button class="btn o" data-a="ksave">⬇ Save all photos</button><button class="btn o" data-a="klink">🔗 Copy checkout link</button></div><div class="ps" style="margin-top:6px">Tap a photo above to copy just that one.</div></div>'+
    '<div class="box" id="fbx"><h3>Reserve it or ask us</h3><p class="ps" style="margin:0">Leave your number and we\'ll message you. Free to ask, no pressure.</p><div id="fslot"></div></div>'+
    '</div></div><div class="sec"><h2>Similar phones, similar price</h2><a class="lnk" href="reco.html?like='+encodeURIComponent(o.code)+'">🎯 Pick 3 for me</a></div><div class="sim" id="sim"></div></div>'+
    '<div class="dock">'+(C.MESSENGER?'<a class="btn l" target="_blank" rel="noopener" data-msg="'+esc(mText(o))+'" href="'+esc(mUrl(o))+'">💬 Chat</a>':'')+(p?'<a class="btn o sq" href="tel:'+p+'" aria-label="Call">📞</a>':'')+'<button class="btn p" data-a="reserve">Reserve '+esc(o.code)+'</button></div>';
@@ -105,7 +118,9 @@ function open(o,noPush){if(!o)return;close(true);var i=ALL.indexOf(o),p=phone(),
   var slides=o.front?[{l:'CARD',src:Promise.all([img('img/f/'+o.code+'-F.jpg'),img('img/f/'+o.code+'-B.jpg'),kpFontsReady()]).then(function(im){return kpDrawCard(document.createElement('canvas'),im[0],im[1],o,o.layout,1600).toDataURL('image/jpeg',.93)})},{l:'FRONT',src:'img/f/'+o.code+'-F.jpg'},{l:'BACK',src:'img/f/'+o.code+'-B.jpg'}].concat(o.s?[{l:'STORAGE',src:'img/f/'+o.code+'-S.jpg'}]:[],o.a?[{l:'ABOUT',src:'img/f/'+o.code+'-A.jpg'}]:[]):[{l:'SOON',src:Promise.resolve(soon(o))}];
   var gm=d.querySelector('#gm'),gt=d.querySelector('#gt');gm.innerHTML=slides.map(function(s,k){return '<div data-k="'+k+'"><span class="ld">Loading photo…</span></div>'}).join('');
   gt.innerHTML=slides.length>1?slides.map(function(s,k){return '<button data-k="'+k+'" class="'+(k?'':'on')+'" aria-label="Photo '+(k+1)+'"></button>'}).join(''):'';
-  slides.forEach(function(s,k){Promise.resolve(s.src).then(function(u){s.url=u;gm.children[k].innerHTML='<img src="'+u+'" alt="'+esc(model(o)+' photo '+(k+1))+'">';if(gt.children[k])gt.children[k].innerHTML='<img src="'+u+'" alt="">'})});
+  var kp=d.querySelector('#kitp');kp.innerHTML=slides.map(function(s,k){return '<button data-k="'+k+'" aria-label="Copy photo '+(k+1)+'"><span>'+esc(s.l)+'</span></button>'}).join('');
+  [].forEach.call(kp.children,function(b){b.onclick=function(){var s=slides[b.dataset.k];if(s.url)kitCopy(s.url).then(function(ok){toast(ok?s.l+' photo copied · paste it in the chat':'This browser cannot copy photos · use Save all photos')})}});
+  slides.forEach(function(s,k){Promise.resolve(s.src).then(function(u){s.url=u;gm.children[k].innerHTML='<img src="'+u+'" alt="'+esc(model(o)+' photo '+(k+1))+'">';if(gt.children[k])gt.children[k].innerHTML='<img src="'+u+'" alt="">';if(kp.children[k])kp.children[k].insertAdjacentHTML('afterbegin','<img src="'+u+'" alt="">')})});
   [].forEach.call(gt.children,function(b){b.onclick=function(){gm.scrollTo({left:gm.clientWidth*b.dataset.k,behavior:'smooth'})}});
   gm.onscroll=function(){var k=Math.round(gm.scrollLeft/gm.clientWidth);[].forEach.call(gt.children,function(b,j){b.classList.toggle('on',j===k)})};
   [].forEach.call(gm.children,function(c){c.onclick=function(){var v=slides.filter(function(s){return s.url}).map(function(s){return {label:s.l,src:s.url}});if(v.length)kpView(v,+c.dataset.k,o.code+' · pinch or double-tap to zoom','')}});
@@ -115,6 +130,7 @@ function open(o,noPush){if(!o)return;close(true);var i=ALL.indexOf(o),p=phone(),
     if(k==='back')history.length>1&&location.hash?history.back():close();
     if(k==='save'){var on=toggleSave(o.code);a.classList.toggle('on',on);a.textContent=on?'♥':'♡';draw(true)}
     if(k==='share')shareItem(o,slides[0]);
+    if(k==='kshare')kitShare(o,slides);if(k==='ktext'){copyTxt(kitText(o));toast('Details copied · paste in the chat')}if(k==='ksave')kitSave(o,slides);if(k==='klink'){copyTxt(buyLink(o));toast('Checkout link copied')}
     if(k==='reserve'){d.querySelector('#fbx').scrollIntoView({behavior:'smooth',block:'start'});var n=d.querySelector('#fbx input');if(n)setTimeout(function(){n.focus()},400)}};
   var rv=store.get('ka_seen',[]);rv=[o.code].concat(rv.filter(function(c){return c!==o.code})).slice(0,12);store.set('ka_seen',rv);
   if(!noPush){try{history.pushState({c:o.code},'','#'+o.code)}catch(e){}}d.querySelector('.back').focus()}
@@ -123,6 +139,17 @@ function shareItem(o,s){var txt=o.code+' · '+model(o)+(o.storage?' '+o.storage:
     if(f&&navigator.canShare&&navigator.canShare({files:[f]}))return navigator.share({files:[f],text:txt,title:o.code});
     if(navigator.share&&!f)return navigator.share({text:txt,title:o.code});
     copyTxt(txt);if(f){var a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=o.code+'.jpg';document.body.appendChild(a);a.click();a.remove()}toast(f?'Photo saved + details copied — paste with the photo':'Details copied')}).catch(function(){})}
+/* ── Dec 7 · SEND KIT: all photos + price + condition + how to order + checkout link (Messenger / Business Suite) ── */
+function buyLink(o){return location.origin+location.pathname+'#'+o.code+'-BUY'}
+function kitText(o){var c=kpCondLines(o);return o.code+' · '+nice(model(o))+(specs(o)?' · '+specs(o):'')+'\n💰 '+(num(o)?peso(num(o)):'Price on request')+' · 1 unit only, paunahan!\n\n🔎 Condition:\n'+(c.length?c.map(function(x){return '• '+x}).join('\n'):'• No issue')+
+  '\n\n🛒 How to order:\n1. Reply the code '+o.code+' (or tap GET NOW on the link below)\n2. Send the down payment to reserve (GCash · Maya · BDO) + screenshot\n3. We ship in 24–48 hrs (LBC · Lalamove · pickup in Batasan Hills)\n\n👉 Checkout: '+buyLink(o)}
+function kitFiles(o,slides){return Promise.all(slides.map(function(s,k){return Promise.resolve(s.src).then(function(u){return fetch(u)}).then(function(r){return r.blob()}).then(function(b){return new File([b],o.code+'-'+(k+1)+'-'+s.l.toLowerCase()+'.jpg',{type:'image/jpeg'})}).catch(function(){return null})})).then(function(f){return f.filter(Boolean)})}
+function kitShare(o,slides){var t=kitText(o);copyTxt(t);kitFiles(o,slides).then(function(f){
+  if(f.length&&navigator.canShare&&navigator.canShare({files:f}))return navigator.share({files:f,text:t,title:o.code}).catch(function(){});
+  kitSave(o,slides);toast('Photos saved + details copied · send them in the chat')})}
+function kitSave(o,slides){kitFiles(o,slides).then(function(f){f.forEach(function(x,i){setTimeout(function(){var a=document.createElement('a');a.href=URL.createObjectURL(x);a.download=x.name;document.body.appendChild(a);a.click();a.remove()},i*350)});if(f.length)toast(f.length+' photos saved')})}
+function kitCopy(u){return kpLoadImg(u).then(function(im){var c=document.createElement('canvas');c.width=im.naturalWidth||im.width;c.height=im.naturalHeight||im.height;c.getContext('2d').drawImage(im,0,0);
+  return new Promise(function(ok){c.toBlob(ok,'image/png')})}).then(function(b){return navigator.clipboard.write([new ClipboardItem({'image/png':b})]).then(function(){return true})}).catch(function(){return false})}
 function close(silent){if(!PP)return;PP.remove();PP=null;document.body.style.overflow='';var v=document.querySelector('.kpv');if(v)v.remove()}
 window.addEventListener('popstate',function(){var h=location.hash.slice(1).toUpperCase(),o=h&&ALL.find(function(x){return x.code===h});if(o)open(o,true);else close()});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&PP&&!document.querySelector('.kpv'))(location.hash?history.back():close())});
@@ -169,7 +196,8 @@ $('ft').innerHTML='<b style="font-size:1.15rem;color:#B9F227">'+esc(C.SHOP_NAME|
 fetch('data/catalog.json',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(d){ALL=d.items||[];
   var up=d.updated?new Date(d.updated):null,wp=ALL.filter(function(o){return o.front}).length;
   $('sub').innerHTML='<b style="color:#B9F227">'+ALL.length+' phones</b> available now'+(up?' · updated '+up.toLocaleTimeString('en-PH',{hour:'numeric',minute:'2-digit'}):'');
-  quick();draw();soldSweep();setInterval(soldSweep,90000);var h=location.hash.slice(1).toUpperCase();if(h){var o=ALL.find(function(x){return x.code===h});if(o){try{history.replaceState(null,'',location.pathname)}catch(e){}open(o)}}})
+  ['fmin','fmax','fbr','fst','fcd','fuse'].forEach(function(i){var e=$(i);if(e)e[e.tagName==='SELECT'?'onchange':'oninput']=function(){fcount();draw()}});if($('fclr'))$('fclr').onclick=function(){['fmin','fmax','fbr','fst','fcd','fuse'].forEach(function(i){$(i).value=''});fcount();draw()};
+  quick();draw();soldSweep();setInterval(soldSweep,90000);var h=location.hash.slice(1).toUpperCase(),buy=/-BUY$/.test(h);h=h.replace(/-BUY$/,'');if(h){var o=ALL.find(function(x){return x.code===h});if(o){try{history.replaceState(null,'',location.pathname)}catch(e){}open(o);if(buy)setTimeout(function(){var g=PP&&PP.querySelector('.btn.get');if(g)g.click()},400)}}})
  .catch(function(){$('sub').textContent='Could not load the phones. Please refresh the page.'});
 /* Nov 30 · SOLD is immediate: ask the shop which of these phones were just encoded as sold (Shop Circle › _SOLD NOW, ~1 min after the sale) and hide them. */
 var SOLDSET={};
