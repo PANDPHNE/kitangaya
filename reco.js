@@ -70,7 +70,7 @@ function drawAll(repick) {
 /* ── the picture: 1080 × 1350, 3 rows ── */
 function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
 function fit(c, t, w) { t = String(t); if (c.measureText(t).width <= w) return t; while (t.length > 1 && c.measureText(t + '…').width > w) t = t.slice(0, -1); return t + '…'; }
-function budLabel() { var lo = nOf($('bmin').value), hi = nOf($('bmax').value); if (lo || hi) return (lo ? peso(lo) : '') + (lo && hi ? ' – ' : hi ? 'up to ' : '+') + (hi ? peso(hi) : ''); if (BUD) return BUD[0]; if (LIKE) return 'like ' + LIKE.code; return 'para sa\'yo'; }
+function budLabel() { var lo = nOf($('bmin').value), hi = nOf($('bmax').value); if (lo || hi) return (lo ? peso(lo) : '') + (lo && hi ? ' – ' : hi ? 'up to ' : '+') + (hi ? peso(hi) : ''); if (BUD) return BUD[0]; if (LIKE) return 'kapareho ng ' + title(LIKE) + (LIKE.storage ? ' ' + LIKE.storage : ''); return 'para sa\'yo'; }
 var DRAWN = 0;
 function out() {
   $('outBox').hidden = !PICK.length; if (!PICK.length) return;
@@ -126,7 +126,7 @@ $('likeGo').onclick = function () { var k = $('like').value.trim().toUpperCase()
   var hit = FULL.find(function (o) { return o.code === k; });
   (hit ? Promise.resolve(hit) : soldList().then(function (l) { return l.find(function (o) { return o.code === k; }) || null; })).then(function (o) {
     LIKE = o && num(o) ? o : null;
-    $('likeMsg').textContent = LIKE ? 'Phones like ' + LIKE.code + ' · ' + title(LIKE) + ' · ' + peso(num(LIKE)) + (ALL.indexOf(LIKE) < 0 ? ' (sold)' : '') : k + ' not found · check the code, or pick a budget instead';
+    $('likeMsg').textContent = LIKE ? 'Matching ' + title(LIKE) + (LIKE.storage ? ' ' + LIKE.storage : '') + ' · around ' + peso(num(LIKE)) + ' → available phones below' : k + ' not found · check the code, or pick a budget instead';
     if (LIKE) { BUD = null; $('bmin').value = ''; $('bmax').value = ''; } drawAll(true); }); };
 $('like').onkeydown = function (e) { if (e.key === 'Enter') $('likeGo').onclick(); };
 ['bmin', 'bmax'].forEach(function (i) { $(i).oninput = function () { BUD = null; drawAll(true); }; });
