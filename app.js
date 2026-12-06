@@ -127,11 +127,11 @@ function open(o,noPush){if(!o)return;close(true);var i=ALL.indexOf(o),p=phone(),
      (p?'<div class="row"><a class="btn o" href="tel:'+p+'">📞 Call</a><a class="btn o" href="sms:'+p+'?body='+encodeURIComponent(mText(o))+'">✉ Text</a></div>':'')+'</div>'+
    '<div class="promises">'+(C.PROMISES||[]).map(function(x){return '<div>'+esc(x)+'</div>'}).join('')+'</div>'+
    condBox(o)+
-   '<div class="kitbg" data-a="kclose"></div><div class="box kit"><button class="kitx" data-a="kclose" aria-label="Close">✕</button><h3>📤 Send this phone</h3><p class="ps" style="margin:0 0 8px">For staff and for sharing: the photos, price, condition and how to order, ready to paste in Messenger / Business Suite.</p>'+
-   '<div class="kitp" id="kitp"></div><div class="row2"><button class="btn p" data-a="kshare">📤 Share all photos + details</button><button class="btn o" data-a="ktext">📋 Copy details</button></div>'+
-   '<div class="row2"><button class="btn o" data-a="ksave">⬇ Save all photos</button><button class="btn o" data-a="klink">🔗 Copy checkout link</button></div><div class="ps" style="margin-top:6px">Tap a photo above to copy just that one.</div></div>'+
+   '<div class="kitbg" data-a="kclose"></div><div class="box kit"><button class="kitx" data-a="kclose" aria-label="Close">✕</button><h3>Ipadala ang phone na ito</h3><p class="ps" style="margin:0 0 8px">Photos, presyo, condition at paano umorder, ready i-paste sa Messenger.</p>'+
+   '<div class="kitp" id="kitp"></div><div class="row2"><button class="btn p" data-a="kshare">Share lahat ng photos + details</button><button class="btn o" data-a="ktext">Copy details</button></div>'+
+   '<div class="row2"><button class="btn o" data-a="ksave">Save lahat ng photos</button><button class="btn o" data-a="klink">Copy checkout link</button></div><div class="ps" style="margin-top:6px">Tap ang isang photo para i-copy lang iyon.</div></div>'+
    '<div class="box" id="fbx"><h3>Reserve it or ask us</h3><p class="ps" style="margin:0">Leave your number and we\'ll message you. Free to ask, no pressure.</p><div id="fslot"></div></div>'+
-   '</div></div><div class="sec"><h2>Similar phones, similar price</h2><a class="lnk" href="reco.html?like='+encodeURIComponent(o.code)+'">🎯 Pick 3 for me</a></div><div class="sim" id="sim"></div></div>'+
+   '</div></div><div class="sec"><h2>Similar phones, similar price</h2><a class="lnk" href="reco.html?like='+encodeURIComponent(o.code)+'">Pumili ng 3 para sa akin</a></div><div class="sim" id="sim"></div></div>'+
    '<div class="dock">'+(C.MESSENGER?'<a class="btn l" target="_blank" rel="noopener" data-msg="'+esc(mText(o))+'" href="'+esc(mUrl(o))+'">💬 Chat</a>':'')+(p?'<a class="btn o sq" href="tel:'+p+'" aria-label="Call">📞</a>':'')+'<button class="btn p" data-a="reserve">Reserve '+esc(o.code)+'</button></div>';
   document.body.appendChild(d);document.body.style.overflow='hidden';PP=d;if(window.KA_AFTER_OPEN)try{window.KA_AFTER_OPEN(o,d)}catch(e){}
   formInto(d.querySelector('#fslot'),o,'Reserve this unit');
@@ -152,7 +152,7 @@ function open(o,noPush){if(!o)return;close(true);var i=ALL.indexOf(o),p=phone(),
     if(k==='save'){var on=toggleSave(o.code);a.classList.toggle('on',on);a.textContent=on?'♥':'♡';draw(true)}
     if(k==='share')shareItem(o,slides[0]);
     if(k==='ksheet'){d.classList.add('kitopen')}if(k==='kclose'){d.classList.remove('kitopen')}
-    if(k==='kshare')kitShare(o,slides);if(k==='ktext'){copyTxt(kitText(o));toast('Details copied · paste in the chat')}if(k==='ksave')kitSave(o,slides);if(k==='klink'){copyTxt(buyLink(o));toast('Checkout link copied')}
+    if(k==='kshare')kitShare(o,slides);if(k==='ktext'){copyTxt(kitText(o));toast('Copied · i-paste na sa chat')}if(k==='ksave')kitSave(o,slides);if(k==='klink'){copyTxt(buyLink(o));toast('Checkout link copied')}
     if(k==='reserve'){d.querySelector('#fbx').scrollIntoView({behavior:'smooth',block:'start'});var n=d.querySelector('#fbx input');if(n)setTimeout(function(){n.focus()},400)}};
   var rv=store.get('ka_seen',[]);rv=[o.code].concat(rv.filter(function(c){return c!==o.code})).slice(0,12);store.set('ka_seen',rv);
   if(!noPush){try{history.pushState({c:o.code},'','#'+o.code)}catch(e){}}d.querySelector('.back').focus()}
@@ -163,8 +163,9 @@ function shareItem(o,s){var txt=o.code+' · '+model(o)+(o.storage?' '+o.storage:
     copyTxt(txt);if(f){var a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=o.code+'.jpg';document.body.appendChild(a);a.click();a.remove()}toast(f?'Photo saved + details copied — paste with the photo':'Details copied')}).catch(function(){})}
 /* ── Dec 7 · SEND KIT: all photos + price + condition + how to order + checkout link (Messenger / Business Suite) ── */
 function buyLink(o){return location.origin+location.pathname+'#'+o.code+'-BUY'}
-function kitText(o){var c=kpCondLines(o);return o.code+' · '+nice(model(o))+(specs(o)?' · '+specs(o):'')+'\n💰 '+(num(o)?peso(num(o)):'Price on request')+' · 1 unit only, paunahan!\n\n✨ '+kpSell(o)+'\n\n🔎 Condition:\n'+(c.length?c.map(function(x){return '• '+x}).join('\n'):'• No issue')+
-  '\n\n🛒 How to order:\n1. Reply the code '+o.code+' (or tap GET NOW on the link below)\n2. Send the down payment to reserve (GCash · Maya · BDO) + screenshot\n3. We ship in 24–48 hrs (LBC · Lalamove · pickup in Batasan Hills)\n\n👉 Checkout: '+buyLink(o)}
+function kitText(o){var c=kpCondLines(o),sp=[o.storage,nice(o.color)].filter(Boolean).join(', ');
+  return o.code+' | '+nice(model(o))+(sp?' '+sp:'')+'\n'+(num(o)?peso(num(o)):'Price on request')+'\n\nCondition:\n'+(c.length?c.map(function(x){return '- '+x}).join('\n'):'- No issue')+'\n\n'+kpSell(o)+
+  '\n\nPaano umorder:\n1. Reply lang ng code ('+o.code+') o i-open ang checkout link sa baba.\n2. Mag-send ng downpayment para ma-reserve (GCash, Maya o BDO) at i-send ang screenshot.\n3. Ship within 24-48 hrs via LBC o Lalamove, o pickup sa Batasan Hills.\n\nIsang unit lang po ito, paunahan.\nCheckout: '+buyLink(o)}
 function kitFiles(o,slides){return Promise.all(slides.map(function(s,k){return Promise.resolve(s.src).then(function(u){return fetch(u)}).then(function(r){return r.blob()}).then(function(b){return new File([b],o.code+'-'+(k+1)+'-'+s.l.toLowerCase()+'.jpg',{type:'image/jpeg'})}).catch(function(){return null})})).then(function(f){return f.filter(Boolean)})}
 function kitShare(o,slides){var t=kitText(o);copyTxt(t);kitFiles(o,slides).then(function(f){
   if(f.length&&navigator.canShare&&navigator.canShare({files:f}))return navigator.share({files:f,text:t,title:o.code}).catch(function(){});
@@ -229,12 +230,12 @@ function soldHide(list){if(!list.length)return;list.forEach(function(c){SOLDSET[
  var pp=document.querySelector('.pp:not(.ord)'),k=pp&&pp.getAttribute('data-code');if(k&&SOLDSET[k])soldMark(pp)}
 /* Dec 7 · NAUNAHAN screen: lively but polite, with the 3 closest phones right away (checkout, phone page, checkout links shared to many people) */
 function mine(c){try{return JSON.parse(localStorage.getItem('ka_mine')||'[]').indexOf(c)>=0}catch(e){return false}}
-function goneHtml(o,paid){if(mine(o.code))return '<div class="ogone ok"><div class="gb">🎉</div><h2>Sa\'yo na ito, ka-kitang!</h2><p>Na-verify na ang downpayment mo para sa <b>'+esc(o.code)+'</b>. Imemessage ka namin para sa next steps.</p>'+(C.MESSENGER?'<a class="btn l" target="_blank" rel="noopener" href="'+esc(mUrl(o))+'">💬 Message us</a>':'')+'</div>';
+function goneHtml(o,paid){if(mine(o.code))return '<div class="ogone ok"><div class="gb">🎉</div><h2>Sa\'yo na ang unit na ito.</h2><p>Na-verify na ang downpayment mo para sa <b>'+esc(o.code)+'</b>. Imemessage ka namin para sa susunod na steps.</p>'+(C.MESSENGER?'<a class="btn l" target="_blank" rel="noopener" href="'+esc(mUrl(o))+'">Message us</a>':'')+'</div>';
   var sl=similar(o).slice(0,3);
-  return '<div class="ogone"><div class="gb">😱</div><h2>OH NO! NAUNAHAN KA NA, KA-KITANG!</h2><p>May nakapag-verify na ng downpayment para sa <b>'+esc(o.code)+'</b> · '+esc(nice(model(o)))+'. Isa lang kasi talaga ang bawat unit. 💚</p>'+
-   (paid?'<div class="opaid">Nakapagbayad ka na? <b>Walang mawawala sa\'yo</b> — ililipat namin ang DP mo sa ibang unit o ibabalik. I-message lang kami kasama ang screenshot.</div>':'')+
-   '<h3>Pero eto, kapareho at available pa 👇</h3><div class="ogl">'+(sl.length?sl.map(function(x){return '<button class="ogi" data-goto="'+esc(x.code)+'"><img src="img/t/'+esc(x.code)+'-F.jpg" alt="" onerror="this.style.visibility=\'hidden\'"><span><b>'+esc(nice(model(x)))+'</b><small>'+esc(specs(x))+'</small><i>'+(num(x)?peso(num(x)):'')+'</i></span><em>Tingnan →</em></button>'}).join(''):'<p class="ps">Wala pang kapareho ngayon — i-message kami, hahanapan ka namin.</p>')+'</div>'+
-   '<a class="btn p" href="reco.html?like='+encodeURIComponent(o.code)+'">🎯 Pick 3 for me (more choices)</a>'+(C.MESSENGER?'<a class="btn l" target="_blank" rel="noopener" href="'+esc(mUrl(null))+'">💬 Hanapan ako sa Messenger</a>':'')+'</div>'}
+  return '<div class="ogone"><div class="gb">😮</div><h2>Oh no! Naunahan ka na.</h2><p>May buyer na na-verify ang downpayment para sa <b>'+esc(o.code)+'</b> ('+esc(nice(model(o)))+'). Isang unit lang kasi bawat isa.</p>'+
+   (paid?'<div class="opaid">Nakapag-DP ka na? Walang problema. Ililipat namin ang DP mo sa ibang unit o ibabalik namin. Mag-message lang po kasama ang screenshot.</div>':'')+
+   '<h3>Kapareho nito na available pa</h3><div class="ogl">'+(sl.length?sl.map(function(x){return '<button class="ogi" data-goto="'+esc(x.code)+'"><img src="img/t/'+esc(x.code)+'-F.jpg" alt="" onerror="this.style.visibility=\'hidden\'"><span><b>'+esc(nice(model(x)))+'</b><small>'+esc(specs(x))+'</small><i>'+(num(x)?peso(num(x)):'')+'</i></span><em>Tingnan →</em></button>'}).join(''):'<p class="ps">Wala pang kapareho ngayon. Mag-message po kayo at hahanapan namin kayo.</p>')+'</div>'+
+   '<a class="btn p" href="reco.html?like='+encodeURIComponent(o.code)+'">Ipakita pa ang ibang options</a>'+(C.MESSENGER?'<a class="btn l" target="_blank" rel="noopener" href="'+esc(mUrl(null))+'">Hanapan ako sa Messenger</a>':'')+'</div>'}
 window.KA_GONE=goneHtml;
 document.addEventListener('click',function(e){var g=e.target.closest&&e.target.closest('[data-goto]');if(!g)return;e.preventDefault();var o=ALL.find(function(x){return x.code===g.dataset.goto});[].forEach.call(document.querySelectorAll('.pp.ord'),function(z){z.remove()});if(o)open(o)});
 function soldMark(pp){if(!pp||pp.querySelector('.ogone'))return;var k=pp.getAttribute('data-code'),o=k&&(ALL.find(function(x){return x.code===k})||FULLC[k]);if(!o)return;var cta=pp.querySelector('.cta');var b=document.createElement('div');b.innerHTML=goneHtml(o,false);b=b.firstChild;if(cta){cta.parentNode.insertBefore(b,cta);cta.style.display='none'}else pp.appendChild(b);[].forEach.call(pp.querySelectorAll('[data-a=reserve],.btn.get'),function(x){x.style.display='none'});var dk=pp.querySelector('.dock');if(dk)dk.style.display='none'}

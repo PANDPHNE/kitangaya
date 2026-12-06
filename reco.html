@@ -51,24 +51,24 @@ header p{margin:0;opacity:.85;font-size:.92rem}
  body.sheet .kbg{display:block;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:55}body.sheet .kx{display:flex;position:absolute;right:12px;top:10px;width:40px;height:40px;border-radius:50%;border:0;background:#EEE7DD;align-items:center;justify-content:center;cursor:pointer}
  .out{grid-template-columns:1fr}.out canvas{max-height:52vh;width:auto;max-width:100%;margin:0 auto;display:block}.out textarea{min-height:160px}}
 </style></head><body>
-<header><div class="wrap"><a href="./">← All phones</a><h1>Pick for me: <em>3 best phones</em> for your budget</h1><p>Choose a budget and what you need. We show the best 3 available right now (one unit each, paunahan lang).</p></div></header>
+<header><div class="wrap"><a href="./">← All phones</a><h1>Pick for me: <em>3 best phones</em> para sa budget mo</h1><p>Piliin ang budget at kailangan mo. Ipapakita namin ang 3 pinakapasok na available ngayon. Isang unit lang bawat isa.</p></div></header>
 <main class="wrap lay"><div class="lc">
  <div class="step"><h2>1 · Budget</h2><div class="chips" id="bud"></div>
   <div class="row"><span>or type:</span><input id="bmin" inputmode="numeric" placeholder="from ₱"><span>to</span><input id="bmax" inputmode="numeric" placeholder="up to ₱"></div></div>
  <div class="step"><h2>2 · Brand <small>(optional)</small></h2><div class="chips" id="brand"></div></div>
  <div class="step"><h2>3 · What matters most <small>(optional)</small></h2><div class="chips" id="use"></div></div>
- <div class="step"><h2>Sold out na ang gusto mo? <small>Type its item code, we find the closest ones</small></h2>
+ <div class="step"><h2>Sold na ang gusto mo? <small>I-type ang item code, hahanapin namin ang pinakakapareho</small></h2>
   <div class="row"><input id="like" placeholder="e.g. KA1234" style="width:180px;text-transform:uppercase"><button class="btn o" id="likeGo">Find similar</button><span class="note" id="likeMsg"></span></div></div>
- <div class="step"><h2 id="rhd">Best matches</h2><div class="note">Tap a phone to add or remove it (up to 3). The top 3 are picked for you.</div><div class="res" id="res"></div></div>
+ <div class="step"><h2 id="rhd">Best matches</h2><div class="note">Tap ang phone para idagdag o alisin (hanggang 3). Nakapili na kami ng top 3.</div><div class="res" id="res"></div></div>
  </div><div class="rc"><div class="kbg" id="kbg"></div>
- <div class="step" id="outBox" hidden><button class="kx" id="kx" aria-label="Close">✕</button><h2>Your picks · ready to send</h2>
+ <div class="step" id="outBox" hidden><button class="kx" id="kx" aria-label="Close">✕</button><h2>Ready to send</h2>
   <div class="out"><div><canvas id="cv" width="1080" height="1350" aria-label="Picture of the 3 picks"></canvas>
-   <div class="btns"><button class="btn p" id="shareImg">📤 Share picture</button><button class="btn o" id="copyImg">📋 Copy picture</button><button class="btn o" id="dlImg">⬇ Save picture</button></div></div>
+   <div class="btns"><button class="btn p" id="shareImg">Share picture</button><button class="btn o" id="copyImg">Copy picture</button><button class="btn o" id="dlImg">Save picture</button></div></div>
    <div><textarea id="txt" aria-label="Message text"></textarea>
-   <div class="btns"><button class="btn p" id="copyTxt">📋 Copy message</button><a class="btn l" id="msgr" target="_blank" rel="noopener">💬 Send these codes on Messenger</a></div>
-   <div class="note">Staff: paste the picture + message in Meta Business Suite. No links needed — the buyer just replies with the code.</div></div></div></div>
+   <div class="btns"><button class="btn p" id="copyTxt">Copy message</button><a class="btn l" id="msgr" target="_blank" rel="noopener">Send sa Messenger</a></div>
+   <div class="note">Para sa staff: i-paste ang picture at message sa Business Suite. Walang link na kailangan, code lang ang ire-reply ng buyer.</div></div></div></div>
  </div><div style="height:90px"></div>
 </main>
-<div class="sbar" id="sbar" hidden><div><b id="sbN">3 picks ready</b><span>Picture + message to send</span></div><button class="btn p" id="sbGo">📤 Send picks</button></div>
+<div class="sbar" id="sbar" hidden><div><b id="sbN">3 picks ready</b><span>Picture + message to send</span></div><button class="btn p" id="sbGo">Send picks</button></div>
 <script src="config.js"></script><script src="kp-common.js"></script><script src="reco.js"></script>
 </body></html>

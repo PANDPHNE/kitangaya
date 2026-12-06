@@ -60,7 +60,7 @@ function drawAll(repick) {
     var k = PICK.indexOf(o);
     return '<div class="it' + (k >= 0 ? ' on' : '') + '" data-c="' + esc(o.code) + '"><span class="ck">' + (k >= 0 ? k + 1 : '+') + '</span><img loading="lazy" src="img/t/' + esc(o.code) + '-F.jpg" alt="">' +
       '<div class="tx"><div class="pr">' + peso(num(o)) + '</div><div class="md">' + esc(title(o)) + '</div><div class="sp">' + esc(specs(o)) + '</div><div class="cd">' + esc(o.code) + ' · ' + esc(cond1(o)) + '</div></div></div>';
-  }).join('') : '<div class="empty">Walang pasok sa ngayon. Try a wider budget or "Any" brand — or message us and we\'ll tell you when one arrives. 💪</div>';
+  }).join('') : '<div class="empty">Wala pang pasok ngayon. Subukan ang mas malawak na budget o "Any" na brand, o mag-message po kayo at sasabihan namin kayo kapag may dumating.</div>';
   [].forEach.call($('res').querySelectorAll('.it'), function (d) {
     d.onclick = function () { var o = ALL.find(function (x) { return x.code === d.dataset.c; }), k = PICK.indexOf(o);
       if (k >= 0) PICK.splice(k, 1); else { if (PICK.length >= 3) PICK.pop(); PICK.push(o); } drawAll(false); };
@@ -100,12 +100,13 @@ function out() {
       cl.forEach(function (t, k) { c.fillText(t, x, y + 226 + k * fz * 1.2); });
     });
     c.fillStyle = '#0B3D2E'; c.fillRect(0, H - 120, W, 120);
-    c.fillStyle = '#B9F227'; c.font = '800 36px Onest'; c.fillText('Reply the CODE para sa\'yo na 💪', 56, H - 68);
-    c.fillStyle = '#fff'; c.font = '500 26px Onest'; c.fillText('1 unit each · paunahan lang · real photos', 56, H - 30);
+    c.fillStyle = '#B9F227'; c.font = '800 36px Onest'; c.fillText('Reply lang ng CODE para ma-reserve', 56, H - 68);
+    c.fillStyle = '#fff'; c.font = '500 26px Onest'; c.fillText('Isang unit lang bawat isa · Paunahan · Totoong photos', 56, H - 30);
   });
-  var t = 'Eto ang top picks namin ' + budLabel() + ' 🔥 (1 unit each, paunahan!)\n\n' + PICK.map(function (o, i) {
-    return (i + 1) + '️⃣ ' + o.code + ' · ' + title(o) + (specs(o) ? ' · ' + specs(o) : '') + '\n   ' + peso(num(o)) + ' · ' + cond1(o) + '\n   ✨ ' + kpSell(o);
-  }).join('\n\n') + '\n\nReply mo lang ang CODE + DP screenshot para sa\'yo na. 💪\nGusto mo muna ng video? Reply VIDEO + code.';
+  var lab = budLabel(), t = 'Hi po! Eto ang ' + PICK.length + ' available na pasok ' + (/^kapareho/.test(lab) ? 'at ' + lab : lab === 'para sa\'yo' ? 'sa hinahanap nyo' : 'sa budget na ' + lab) + ':\n\n' + PICK.map(function (o, i) {
+    var c = condAll(o);
+    return (i + 1) + ') ' + o.code + ' | ' + title(o) + (specs(o) ? ' ' + specs(o).replace(' · ', ', ') : '') + '\n' + peso(num(o)) + '\nCondition: ' + (c.length ? c.join(', ') : 'No issue') + '\n' + kpSell(o);
+  }).join('\n\n') + '\n\nIsang unit lang po bawat isa, kaya paunahan. Reply lang ng CODE para ma-reserve, o "VIDEO + CODE" kung gusto nyo makita muna.';
   $('txt').value = t;
   var mt = 'Hi Kitang Aya! Interested ako sa: ' + PICK.map(function (o) { return o.code; }).join(', ');
   $('msgr').hidden = !C.MESSENGER; if (C.MESSENGER) $('msgr').href = C.MESSENGER + (C.MESSENGER.indexOf('?') < 0 ? '?' : '&') + 'text=' + encodeURIComponent(mt);
@@ -124,11 +125,11 @@ var FULL = [], SOLDP = null;
 function soldList() { return SOLDP || (SOLDP = fetch('data/sold.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) { return d.items || []; }).catch(function () { return []; })); }
 $('likeGo').onclick = function () { var k = $('like').value.trim().toUpperCase().replace(/\s/g, ''); if (/^\d+$/.test(k)) k = 'KA' + k;
   if (!k) { LIKE = null; $('likeMsg').textContent = ''; drawAll(true); return; }
-  $('likeMsg').textContent = 'Looking for ' + k + '…';
+  $('likeMsg').textContent = 'Hinahanap ang ' + k + '…';
   var hit = FULL.find(function (o) { return o.code === k; });
   (hit ? Promise.resolve(hit) : soldList().then(function (l) { return l.find(function (o) { return o.code === k; }) || null; })).then(function (o) {
     LIKE = o && num(o) ? o : null;
-    $('likeMsg').textContent = LIKE ? 'Matching ' + title(LIKE) + (LIKE.storage ? ' ' + LIKE.storage : '') + ' · around ' + peso(num(LIKE)) + ' → available phones below' : k + ' not found · check the code, or pick a budget instead';
+    $('likeMsg').textContent = LIKE ? 'Kapareho ng ' + title(LIKE) + (LIKE.storage ? ' ' + LIKE.storage : '') + ' (nasa ' + peso(num(LIKE)) + '). Nasa baba ang mga available.' : k + ' ay hindi makita. Paki-check ang code o pumili na lang ng budget.';
     if (LIKE) { BUD = null; $('bmin').value = ''; $('bmax').value = ''; } drawAll(true); }); };
 $('like').onkeydown = function (e) { if (e.key === 'Enter') $('likeGo').onclick(); };
 ['bmin', 'bmax'].forEach(function (i) { $(i).oninput = function () { BUD = null; drawAll(true); }; });

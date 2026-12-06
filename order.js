@@ -56,7 +56,7 @@
   }
   /* Dec 7 · DP-FIRST CHECKOUT: 1 Reserve (courier · DP · QR · screenshot) → 2 Details (where to send · terms) → 3 Done.
      Honest urgency: 1 unit only, the live availability is re-checked every 20 s; if a DP is verified for someone else, every open checkout shows NAUNAHAN + the 3 closest phones. */
-  function bar() { var L = ['I-lock in (DP)', 'Courier & address', 'Tapos']; return L.map(function (t, i) { return '<span class="' + (i + 1 < S.step ? 'ok' : i + 1 === S.step ? 'on' : '') + '">' + (i + 1) + '. ' + t + '</span>'; }).join(''); }
+  function bar() { var L = ['Downpayment', 'Courier at address', 'Tapos']; return L.map(function (t, i) { return '<span class="' + (i + 1 < S.step ? 'ok' : i + 1 === S.step ? 'on' : '') + '">' + (i + 1) + '. ' + t + '</span>'; }).join(''); }
   function head() { var o = S.o; return '<div class="oitem"><img id="oimg" alt=""><div><div class="oc">' + x(o.code) + '</div><b>' + x(model(o)) + '</b><div class="ps">' + x(specs(o)) + '</div><div class="op">' + (S.n ? P(S.n) : 'Price on request') + '</div></div></div>'; }
   function balWhere(c) { return c === 'LBC' ? 'sa LBC branch pag-pickup' : c === 'PICK' ? 'sa shop pag-visit' : c === 'LALA' ? 'sa rider pagdating' : ''; }
   function live() { return '<div class="olive" id="olive"><i></i><span>Available pa · ' + (S.checked ? 'checked ' + S.checked : 'checking…') + '</span></div>'; }
@@ -64,35 +64,35 @@
   function reserve() {
     var o = S.o, A = accts(), dp = dpFor(S.n, '', false); S.acct = S.acct || 0;
     return '<div class="o3d" id="o3d"><div class="o3in">' + head() + '<div class="otrust"><span>✅ Checked &amp; tested</span><span>🛡️ Up to 7-day warranty</span><span>📸 Real photos</span></div></div></div>' +
-      '<div class="ourge"><b>🔥 Isa lang ang unit na ito.</b><span>Ang unang <b>verified downpayment</b> ang makakakuha. I-lock in mo na — courier at address, mamaya na.</span></div>' + live() +
-      '<details class="otier obox"><summary>📌 Bago mag-DP (30 seconds)</summary><ul class="onotes"><li>💳 Ang DP ay pang-reserve ng unit. Ang balance ay sa pagdating o pickup.</li><li>🛡️ Warranty up to 7 days — sakop ang issue na hindi nakalista sa condition.</li><li>📋 Ang nakalistang condition ay alam at tanggap sa pagbili.</li><li>⏱️ Paunahan: oras sa resibo ang basehan. Kapag naunahan ka pa rin, ililipat namin ang DP sa ibang unit o ibabalik — walang mawawala sa\'yo.</li></ul></details>' +
-      '<div class="odp"><small>Downpayment para ma-lock in</small><b>' + P(dp) + '</b><small>Balance ' + P(Math.max(0, S.n - dp)) + ' · babayaran sa pagdating o pickup</small></div>' +
+      '<div class="ourge"><b>Isang unit lang po ito.</b><span>Kung sino ang unang may <b>verified na downpayment</b>, sa kanya ang unit. Mag-DP na para hindi maunahan. Courier at address, sa susunod na step.</span></div>' + live() +
+      '<details class="otier obox"><summary>Basahin muna bago mag-DP</summary><ul class="onotes"><li>Ang DP ay pang-reserve ng unit. Ang balance ay babayaran pagdating o sa pickup.</li><li>May warranty hanggang 7 days para sa issue na hindi nakalista sa condition.</li><li>Ang nakalistang condition ay alam at tanggap na sa pagbili.</li><li>Paunahan po. Oras sa resibo ang basehan. Kung maunahan pa rin kayo, ililipat namin ang DP sa ibang unit o ibabalik namin.</li></ul></details>' +
+      '<div class="odp"><small>Downpayment para ma-reserve</small><b>' + P(dp) + '</b><small>Balance ' + P(Math.max(0, S.n - dp)) + ' · babayaran sa pagdating o pickup</small></div>' +
       '<div class="obox"><h3>1 · I-send ang DP dito</h3>' + (A.length ? '<div class="otabs">' + A.map(function (a, i) { return '<button data-acct="' + i + '" class="' + (a.kind || '') + (i === S.acct ? ' on' : '') + '">' + x(a.label) + '</button>'; }).join('') + '</div><div id="opanel" class="opanel">' + acctPanel(S.acct) + '</div>' : '<p>Paki-message po kami para sa account.</p>') + '</div>' +
-      '<div class="obox"><h3>2 · Upload ang screenshot ng DP</h3>' + upl('shot', 'upl', '📷 Tap para pumili', S.shot) + '</div>' +
-      '<div class="err" hidden></div><div class="obar"><div><small>Downpayment</small><b>' + P(dp) + '</b></div><button class="btn p" data-x="next">🔒 Locked in → courier</button></div>';
+      '<div class="obox"><h3>2 · Upload ang screenshot ng DP</h3>' + upl('shot', 'upl', 'Tap para pumili ng screenshot', S.shot) + '</div>' +
+      '<div class="err" hidden></div><div class="obar"><div><small>Downpayment</small><b>' + P(dp) + '</b></div><button class="btn p" data-x="next">Nakapag-DP na ako →</button></div>';
   }
   function details() {
     var c = S.cour;
-    return '<div class="osent">🔒 <b>Locked in!</b> Screenshot ready. Huling hakbang: paano mo matatanggap?</div>' +
+    return '<div class="osent"><b>Natanggap na ang screenshot mo.</b> Huling step na lang: paano at saan namin ipapadala.</div>' +
       '<div class="obox"><h3>Courier</h3><div class="ocgrid">' + Object.keys(COUR).map(function (k) { var q = COUR[k]; return '<button type="button" class="ocour' + (c === k ? ' on' : '') + '" data-cour="' + k + '"><i>' + q.i + '</i><b>' + q.t + '</b><small>' + q.tag + '</small></button>'; }).join('') + '</div>' +
       (c ? '<details class="otier"><summary>' + COUR[c].i + ' Paano ito gumagana?</summary><p>' + COUR[c].d + '</p><ul class="onotes">' + NOTES[c].map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul></details>' : '') +
       (c === 'LALA' ? '<div class="opts" style="margin-top:8px"><button type="button" data-far="0" class="' + (!S.far ? 'on' : '') + '">Metro Manila</button><button type="button" data-far="1" class="' + (S.far ? 'on' : '') + '">Labas ng Metro Manila</button></div>' : '') +
-      (c === 'JNT' ? '<div class="opaid">J&amp;T = full payment muna (plus shipping fee). Imemessage ka namin para sa natitirang bayad bago i-ship.</div>' : '') +
-      (c === 'LALA' && S.far && S.n <= 5000 ? '<div class="opaid">Labas ng Metro Manila: ₱1,000 ang DP sa Lalamove — imemessage ka namin para sa kulang na ₱500.</div>' : '') + '</div>' +
+      (c === 'JNT' ? '<div class="opaid">Sa J&amp;T, full payment muna po (plus shipping fee). Imemessage namin kayo para sa natitirang bayad bago i-ship.</div>' : '') +
+      (c === 'LALA' && S.far && S.n <= 5000 ? '<div class="opaid">Labas ng Metro Manila, ₱1,000 ang DP sa Lalamove. Imemessage namin kayo para sa kulang na ₱500.</div>' : '') + '</div>' +
       (c ? '<form class="form" id="of" novalidate><div class="obox"><h3>' + (c === 'PICK' ? 'Details at schedule ng pickup' : 'Saan ipapadala?') + '</h3>' + FIELDS[c].map(function (f) {
         return '<label for="o_' + f[0] + '">' + x(f[1]) + '</label><input id="o_' + f[0] + '" ' + (f[0] === 'email' ? 'type="email" inputmode="email" autocomplete="email"' : f[0] === 'mobile' ? 'type="tel" inputmode="tel" autocomplete="tel"' : f[0] === 'visit' ? 'type="date"' : f[0] === 'name' ? 'autocomplete="name"' : '') + ' value="' + x(S.f[f[0]] || '') + '">'; }).join('') +
-        (c === 'LALA' ? '<label>GOOGLE MAPS SCREENSHOT NG LOCATION</label>' + upl('map', 'upm', '🗺️ Tap para pumili', S.map) : '') + '</div>' +
-        '<div class="obox"><label class="ochk"><input type="checkbox" id="agree"' + (S.agree ? ' checked' : '') + '> Sang-ayon ako sa <a href="#" data-x="tnc">Terms &amp; warranty</a> ng Kitang Aya.</label></div>' +
-        '<div class="err" hidden></div><div class="obar"><button type="button" class="btn o" data-x="prev">← Balik</button><button class="btn p" type="submit" id="osend">✅ I-send ang order</button></div></form>' : '<div class="obar"><button type="button" class="btn o" data-x="prev">← Balik</button><span class="ps" style="flex:1">Pumili ng courier sa taas 👆</span></div>') + trust();
+        (c === 'LALA' ? '<label>GOOGLE MAPS SCREENSHOT NG LOCATION</label>' + upl('map', 'upm', 'Tap para pumili ng screenshot', S.map) : '') + '</div>' +
+        '<div class="obox"><label class="ochk"><input type="checkbox" id="agree"' + (S.agree ? ' checked' : '') + '> Nabasa ko at sang-ayon ako sa <a href="#" data-x="tnc">Terms at warranty</a> ng Kitang Aya.</label></div>' +
+        '<div class="err" hidden></div><div class="obar"><button type="button" class="btn o" data-x="prev">← Balik</button><button class="btn p" type="submit" id="osend">I-send ang order</button></div></form>' : '<div class="obar"><button type="button" class="btn o" data-x="prev">← Balik</button><span class="ps" style="flex:1">Pumili muna ng courier sa taas.</span></div>') + trust();
   }
   function okReserve() {
-    var er = S.d.querySelector('.err'); if (!S.shot) { er.hidden = false; er.textContent = 'Paki-upload po ang screenshot ng DP para ma-lock in sa\'yo.'; er.scrollIntoView({ behavior: 'smooth', block: 'center' }); return false; }
+    var er = S.d.querySelector('.err'); if (!S.shot) { er.hidden = false; er.textContent = 'Paki-upload po ang screenshot ng DP para ma-reserve sa inyo.'; er.scrollIntoView({ behavior: 'smooth', block: 'center' }); return false; }
     er.hidden = true; return true;
   }
   /* availability check every 20 s while the checkout is open */
   function poll() { if (!S || S.step === 3 || !window.KA_SOLD) return; var code = S.o.code;
     window.KA_SOLD.ask([code]).then(function (l) { if (!S || S.o.code !== code) return; if (l.indexOf(code) >= 0) { window.KA_SOLD.hide(l); gone(); return; }
-      S.checked = new Date().toLocaleTimeString('en-PH', { hour: 'numeric', minute: '2-digit', second: '2-digit' }); var lv = S.d.querySelector('#olive span'); if (lv) lv.textContent = 'Available pa · checked ' + S.checked; }); }
+      S.checked = new Date().toLocaleTimeString('en-PH', { hour: 'numeric', minute: '2-digit', second: '2-digit' }); var lv = S.d.querySelector('#olive span'); if (lv) lv.textContent = 'Available pa · na-check ' + S.checked; }); }
   /* NAUNAHAN: the unit is gone (a DP was verified) → lively, polite, and 3 closest phones right away */
   function gone() { if (!S || S.step === 3 || S.gone) return; S.gone = 1; clearInterval(S.t); ev('order_gone', S.o.code);
     var paid = !!S.shot;
@@ -136,7 +136,7 @@
       var t = e.target.closest('[data-acct]'); if (t && S) { S.acct = +t.dataset.acct; [].forEach.call(d.querySelectorAll('[data-acct]'), function (b) { b.classList.toggle('on', b === t); }); d.querySelector('#opanel').innerHTML = acctPanel(S.acct); }
     });
     var f = d.querySelector('#of'); if (!f) return; f.oninput = function (e) { if (e.target.id) S.f[e.target.id.slice(2)] = e.target.value; };
-    f.onsubmit = function (e) { e.preventDefault(); if (!S.agree) { var er = d.querySelector('.err'); er.hidden = false; er.textContent = 'I-check po ang "Sang-ayon ako sa Terms & warranty".'; return; } send(); };
+    f.onsubmit = function (e) { e.preventDefault(); if (!S.agree) { var er = d.querySelector('.err'); er.hidden = false; er.textContent = 'Paki-check po ang "Sang-ayon ako sa Terms at warranty".'; return; } send(); };
   }
   function send() {
     var d = S.d, er = d.querySelector('.err'), c = S.cour, miss = FIELDS[c].filter(function (f) { return !String(S.f[f[0]] || '').trim(); });
@@ -155,8 +155,8 @@
   }
   function done() {
     var o = S.o, c = S.cour, p = phone();
-    return '<div class="odone"><div class="big">✅</div><h2>DP RECEIVED — salamat, ka-kitang!</h2><p>Order no. <b>' + x(S.id || '') + '</b></p>' +
-      '<p>Ichecheck ng staff ang bayad. <b>Para mas mabilis, i-message o tawagan kami:</b></p>' +
+    return '<div class="odone"><div class="big">✅</div><h2>Salamat po! Natanggap namin ang order mo.</h2><p>Order no. <b>' + x(S.id || '') + '</b></p>' +
+      '<p>Iche-check ng staff ang downpayment mo. Kapag na-verify na, sa\'yo na ang unit at imemessage ka namin. <b>Para mas mabilis, mag-message o tumawag sa amin:</b></p>' +
       '<div class="cta">' + (C.MESSENGER ? '<a class="btn l" target="_blank" rel="noopener" href="' + x(mUrl(o)) + '">💬 Message us on Messenger</a>' : '') + (p ? '<a class="btn o" href="tel:' + p + '">📞 Call ' + x(C.PHONE_SHOW || '') + '</a>' : '') + '</div>' +
       '<div class="obox" style="text-align:left"><h3>YOURS</h3>' + head().replace('id="oimg"', 'id="oimg2"') + '<p class="ps" style="margin:6px 0 0">Courier: <b>' + x(COUR[c].t) + '</b></p></div><button class="btn o" data-x="close" style="width:100%">Back to the shop</button></div>';
   }
