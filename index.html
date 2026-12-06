@@ -49,6 +49,15 @@ header{background:var(--g);color:#fff}
 .fg label{display:flex;flex-direction:column;gap:4px;font-size:.8rem;font-weight:700;color:var(--mut)}
 .fg input,.fg select{height:44px;border:2px solid #D8D1C6;border-radius:12px;padding:0 10px;background:#fff;font-weight:600;color:var(--ink)}
 /* send kit */
+.ppbar .ib.send{width:auto;padding:0 12px;font-weight:800;font-size:.95rem;white-space:nowrap;background:var(--lime);color:var(--g);border:0}
+.kitx,.kitbg{display:none}
+.pp.kitopen .kitbg{display:block;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:130}
+.pp.kitopen .kit{position:fixed;left:0;right:0;bottom:0;z-index:131;margin:0;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.25);max-width:640px;margin:0 auto}
+.pp.kitopen .kitx{display:flex;position:absolute;right:12px;top:10px;width:40px;height:40px;border-radius:50%;border:0;background:#EEE7DD;font-size:1rem;align-items:center;justify-content:center;cursor:pointer}
+.pp.kitopen .kitp{grid-template-columns:repeat(3,1fr)}
+/* desktop: SEND KIT always open on the right, phone info scrolls on the left (no long scrolling to copy photos) */
+@media(min-width:1100px){.pp .kit{position:fixed;top:76px;right:20px;width:330px;max-height:calc(100vh - 96px);overflow:auto;margin:0;z-index:5;box-shadow:0 8px 30px rgba(16,24,20,.14)}
+ .pp .ppin{margin:0 370px 0 auto;max-width:1060px}.ppbar .ib.send{display:none}.pp .kitp{grid-template-columns:repeat(3,1fr)}.pp .kit .row2{grid-template-columns:1fr}}
 .kitp{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:8px}.kitp button{position:relative;border:2px solid var(--line);border-radius:10px;padding:0;aspect-ratio:1/1;overflow:hidden;background:#E9E3D9;cursor:pointer}
 .kitp img{width:100%;height:100%;object-fit:cover}.kitp span{position:absolute;left:0;right:0;bottom:0;background:rgba(11,61,46,.85);color:#fff;font-size:.62rem;font-weight:800;padding:2px 0}
 .kit .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.kit .btn{font-size:.85rem}

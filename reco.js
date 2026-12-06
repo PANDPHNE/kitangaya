@@ -11,7 +11,10 @@ function tag(o, t) { return (o.tags || []).indexOf(t) >= 0; }
 function noIssue(o) { return /^\s*no issue/i.test(o.diag || ''); }
 function title(o) { var b = String(o.brand || '').trim(), u = String(o.unit || '').trim(); if (b && u.toUpperCase().indexOf(b.toUpperCase()) === 0) b = ''; return [b, u].filter(Boolean).join(' '); }
 function specs(o) { return [o.storage, o.color].filter(Boolean).join(' · '); }
-function cond1(o) { var l = kpCondLines(o).filter(function (x) { return !/^no issue/i.test(x); }); return noIssue(o) && !l.length ? 'No issue · malinis, gumagana lahat' : (l[0] || 'See condition') + (l.length > 1 ? ' +' + (l.length - 1) + ' more' : ''); }
+/* Dec 7: the COMPLETE condition, in short form (every issue kept, common words shortened) */
+function shortc(x) { return String(x).replace(/\bback ?camera\b/gi, 'back cam').replace(/\bfront ?camera\b/gi, 'front cam').replace(/\bbattery health\b/gi, 'BH').replace(/\bscratches\b/gi, 'scratches').replace(/\bsa /g, 'sa ').replace(/\s+/g, ' ').trim(); }
+function condAll(o) { var l = kpCondLines(o).filter(function (x) { return !/^no issue/i.test(x); }).map(shortc); return l; }
+function cond1(o) { var l = condAll(o); return noIssue(o) && !l.length ? 'No issue · malinis, gumagana lahat' : (l.length ? l.join(' · ') : 'See condition'); }
 function toast(t) { var d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2200); }
 function nOf(v) { var n = Number(String(v || '').replace(/[^\d]/g, '')); return n || 0; }
 
@@ -85,11 +88,14 @@ function out() {
       c.restore();
       c.fillStyle = '#B9F227'; rr(c, 72, y + 32, 52, 52, 26); c.fill(); c.fillStyle = '#0B3D2E'; c.font = '800 30px Onest'; c.textAlign = 'center'; c.fillText(String(i + 1), 98, y + 69); c.textAlign = 'left';
       var x = 362, w = W - 80 - (x - 40) - 30;
-      c.fillStyle = '#0B3D2E'; c.font = '700 30px "Courier Prime"'; c.fillText(o.code, x, y + 58);
-      c.fillStyle = '#14201A'; c.font = '800 44px Onest'; c.fillText(fit(c, title(o), w), x, y + 110);
-      c.fillStyle = '#5E6862'; c.font = '500 30px Onest'; c.fillText(fit(c, specs(o), w), x, y + 150);
-      c.fillStyle = '#0B3D2E'; c.font = '800 56px Onest'; c.fillText(peso(num(o)), x, y + 218);
-      c.fillStyle = noIssue(o) ? '#1E7B45' : '#8A5A00'; c.font = '600 26px Onest'; c.fillText(fit(c, (noIssue(o) ? '✓ ' : '• ') + cond1(o), w), x, y + 266);
+      c.fillStyle = '#0B3D2E'; c.font = '700 28px "Courier Prime"'; c.fillText(o.code, x, y + 50);
+      c.fillStyle = '#14201A'; c.font = '800 40px Onest'; c.fillText(fit(c, title(o), w), x, y + 96);
+      c.fillStyle = '#5E6862'; c.font = '500 27px Onest'; c.fillText(fit(c, specs(o), w), x, y + 132);
+      c.fillStyle = '#0B3D2E'; c.font = '800 50px Onest'; c.fillText(peso(num(o)), x, y + 188);
+      var ct = (noIssue(o) && !condAll(o).length ? '✓ ' : '• ') + cond1(o), cl = [], fz = 26;
+      for (; fz >= 18; fz -= 2) { c.font = '600 ' + fz + 'px Onest'; cl = kpWrap(c, ct, w); if (cl.length <= Math.floor(84 / (fz * 1.2))) break; }
+      c.fillStyle = noIssue(o) && !condAll(o).length ? '#1E7B45' : '#8A5A00'; var lim = Math.floor(84 / (fz * 1.2)); if (cl.length > lim) { cl = cl.slice(0, lim); cl[lim - 1] = fit(c, cl[lim - 1] + '…', w); }
+      cl.forEach(function (t, k) { c.fillText(t, x, y + 226 + k * fz * 1.2); });
     });
     c.fillStyle = '#0B3D2E'; c.fillRect(0, H - 120, W, 120);
     c.fillStyle = '#B9F227'; c.font = '800 36px Onest'; c.fillText('Reply the CODE para sa\'yo na 💪', 56, H - 68);

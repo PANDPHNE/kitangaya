@@ -97,7 +97,7 @@ var PP=null;
 function similar(o){var n=num(o),b=String(o.brand).toUpperCase();return ALL.filter(function(x){return x!==o&&x.front&&num(x)&&Math.abs(num(x)-n)<=Math.max(2500,n*.25)}).sort(function(a,c){return ((String(c.brand).toUpperCase()===b)-(String(a.brand).toUpperCase()===b))||Math.abs(num(a)-n)-Math.abs(num(c)-n)}).slice(0,8)}
 function open(o,noPush){if(!o)return;close(true);var i=ALL.indexOf(o),p=phone(),hasF=!!F.action;
   var d=document.createElement('div');d.className='pp';d.setAttribute('role','dialog');d.setAttribute('aria-label',model(o));
-  d.innerHTML='<div class="ppbar"><button class="back" data-a="back">← Back</button><span class="sp"></span><button class="ib" data-a="share" aria-label="Share">↗</button><button class="ib'+(isSaved(o.code)?' on':'')+'" data-a="save" aria-label="Save">'+(isSaved(o.code)?'♥':'♡')+'</button></div>'+
+  d.innerHTML='<div class="ppbar"><button class="back" data-a="back">← Back</button><span class="sp"></span><button class="ib send" data-a="ksheet" aria-label="Send photos and details">📤 Send</button><button class="ib" data-a="share" aria-label="Share">↗</button><button class="ib'+(isSaved(o.code)?' on':'')+'" data-a="save" aria-label="Save">'+(isSaved(o.code)?'♥':'♡')+'</button></div>'+
    '<div class="ppin"><div class="ppcols"><div class="gal"><div class="gmain" id="gm"></div><div class="gthumbs" id="gt"></div><div class="ghint">Swipe for more photos · tap a photo to zoom</div></div><div>'+
    '<div style="display:flex;gap:6px;flex-wrap:wrap"><span class="badge hot">🔥 1 unit only — paunahan!</span><span class="badge code">'+esc(o.code)+'</span></div>'+
    '<div class="pt">'+esc(nice(model(o)))+'</div><div class="ps">'+esc(specs(o))+'</div><div class="pbig">'+priceHtml(o)+'</div>'+cmp(o)+
@@ -106,7 +106,7 @@ function open(o,noPush){if(!o)return;close(true);var i=ALL.indexOf(o),p=phone(),
      (p?'<div class="row"><a class="btn o" href="tel:'+p+'">📞 Call</a><a class="btn o" href="sms:'+p+'?body='+encodeURIComponent(mText(o))+'">✉ Text</a></div>':'')+'</div>'+
    '<div class="promises">'+(C.PROMISES||[]).map(function(x){return '<div>'+esc(x)+'</div>'}).join('')+'</div>'+
    condBox(o)+
-   '<div class="box kit"><h3>📤 Send this phone</h3><p class="ps" style="margin:0 0 8px">For staff and for sharing: the photos, price, condition and how to order, ready to paste in Messenger / Business Suite.</p>'+
+   '<div class="kitbg" data-a="kclose"></div><div class="box kit"><button class="kitx" data-a="kclose" aria-label="Close">✕</button><h3>📤 Send this phone</h3><p class="ps" style="margin:0 0 8px">For staff and for sharing: the photos, price, condition and how to order, ready to paste in Messenger / Business Suite.</p>'+
    '<div class="kitp" id="kitp"></div><div class="row2"><button class="btn p" data-a="kshare">📤 Share all photos + details</button><button class="btn o" data-a="ktext">📋 Copy details</button></div>'+
    '<div class="row2"><button class="btn o" data-a="ksave">⬇ Save all photos</button><button class="btn o" data-a="klink">🔗 Copy checkout link</button></div><div class="ps" style="margin-top:6px">Tap a photo above to copy just that one.</div></div>'+
    '<div class="box" id="fbx"><h3>Reserve it or ask us</h3><p class="ps" style="margin:0">Leave your number and we\'ll message you. Free to ask, no pressure.</p><div id="fslot"></div></div>'+
@@ -130,6 +130,7 @@ function open(o,noPush){if(!o)return;close(true);var i=ALL.indexOf(o),p=phone(),
     if(k==='back')history.length>1&&location.hash?history.back():close();
     if(k==='save'){var on=toggleSave(o.code);a.classList.toggle('on',on);a.textContent=on?'♥':'♡';draw(true)}
     if(k==='share')shareItem(o,slides[0]);
+    if(k==='ksheet'){d.classList.add('kitopen')}if(k==='kclose'){d.classList.remove('kitopen')}
     if(k==='kshare')kitShare(o,slides);if(k==='ktext'){copyTxt(kitText(o));toast('Details copied · paste in the chat')}if(k==='ksave')kitSave(o,slides);if(k==='klink'){copyTxt(buyLink(o));toast('Checkout link copied')}
     if(k==='reserve'){d.querySelector('#fbx').scrollIntoView({behavior:'smooth',block:'start'});var n=d.querySelector('#fbx input');if(n)setTimeout(function(){n.focus()},400)}};
   var rv=store.get('ka_seen',[]);rv=[o.code].concat(rv.filter(function(c){return c!==o.code})).slice(0,12);store.set('ka_seen',rv);
