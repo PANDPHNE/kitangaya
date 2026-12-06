@@ -20,7 +20,7 @@ function nOf(v) { var n = Number(String(v || '').replace(/[^\d]/g, '')); return 
 
 var BUDS = [['Under ₱5k', 0, 5000], ['₱5k – 10k', 5000, 10000], ['₱10k – 15k', 10000, 15000], ['₱15k – 20k', 15000, 20000], ['₱20k – 30k', 20000, 30000], ['₱30k+', 30000, 1e9]];
 var BRANDS = [['Any', ''], ['Samsung', 'samsung'], ['iPhone', 'iphone'], ['Other brands', 'other'], ['Tablet', 'tablet']];
-var USES = [['Any', ''], ['🎮 Gaming', 'gaming'], ['📷 Camera', 'camera'], ['✨ No issue', 'noissue'], ['💸 Lowest price', 'cheap']];
+var USES = [['Any', ''], ['Gaming', 'gaming'], ['Camera', 'camera'], ['No issue', 'noissue'], ['Lowest price', 'cheap']];
 
 function brandOk(o) {
   var s = (o.brand + ' ' + o.unit).toLowerCase(), ip = tag(o, 'IPHONE') || /iphone|apple/.test(s), tab = tag(o, 'TABLET');
@@ -106,7 +106,7 @@ function out() {
   var lab = budLabel(), t = 'Hi po! Eto ang ' + PICK.length + ' available na pasok ' + (/^kapareho/.test(lab) ? 'at ' + lab : lab === 'para sa\'yo' ? 'sa hinahanap nyo' : 'sa budget na ' + lab) + ':\n\n' + PICK.map(function (o, i) {
     var c = condAll(o);
     return (i + 1) + ') ' + o.code + ' | ' + title(o) + (specs(o) ? ' ' + specs(o).replace(' · ', ', ') : '') + '\n' + peso(num(o)) + '\nCondition: ' + (c.length ? c.join(', ') : 'No issue') + '\n' + kpSell(o);
-  }).join('\n\n') + '\n\nIsang unit lang po bawat isa, kaya paunahan. Reply lang ng CODE para ma-reserve, o "VIDEO + CODE" kung gusto nyo makita muna.';
+  }).join('\n\n') + '\n\nIsang unit lang po bawat isa, kaya paunahan 🔥 Reply lang ng CODE para ma-reserve, o "VIDEO + CODE" kung gusto nyo makita muna.';
   $('txt').value = t;
   var mt = 'Hi Kitang Aya! Interested ako sa: ' + PICK.map(function (o) { return o.code; }).join(', ');
   $('msgr').hidden = !C.MESSENGER; if (C.MESSENGER) $('msgr').href = C.MESSENGER + (C.MESSENGER.indexOf('?') < 0 ? '?' : '&') + 'text=' + encodeURIComponent(mt);
