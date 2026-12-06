@@ -1,5 +1,5 @@
 /* Kitang Aya · GET NOW ordering + visitor stats (Nov 26).
- * Flow: 1 the unit → 2 why second-hand here is safe → 3 courier + location → 4 down payment → 5 terms → 6 pay + details + screenshot → 7 done.
+ * Flow (Dec 7, short): 1 Checkout (unit · courier · details · summary · terms tick) → 2 Pay (account QR + screenshot) → 3 Done.
  * Orders and stats go to the KA PHOTO POSTING web app (doPost) → Shop Circle › WEB ORDERS (+ email to the shop). */
 (function () {
   var C = window.KA_CONFIG || {}, O = C.ORDER || {}, URL_ = O.URL || '';
@@ -54,39 +54,46 @@
     d.innerHTML = '<div class="ppbar"><button class="back" data-x="close">← Back to phone</button><span class="sp"></span><img class="olg" src="assets/logo.png" alt="Kitang Aya Phoneshop"></div><div class="ppin" style="max-width:720px"><div class="ostep" id="ost"></div><div id="obody"></div></div>';
     document.body.appendChild(d); S.d = d; d.onclick = act; render();
   }
-  function bar() { var L = ['Unit', 'Bakit sulit', 'Courier', 'Downpayment', 'Terms', 'Bayad & details']; return L.map(function (t, i) { return '<span class="' + (i + 1 < S.step ? 'ok' : i + 1 === S.step ? 'on' : '') + '">' + (i + 1) + '. ' + t + '</span>'; }).join(''); }
-  function nav(nextLabel, can) { return '<div class="onav">' + (S.step > 1 ? '<button class="btn o" data-x="prev">← Balik</button>' : '<span></span>') + '<button class="btn p" data-x="next"' + (can === false ? ' disabled' : '') + '>' + nextLabel + ' →</button></div>'; }
+  /* Dec 7 · SHORT CHECKOUT (like Shopee / TikTok): 1 Checkout (unit · courier · details · summary · terms in one tap) → 2 Pay (QR + screenshot) → 3 Done */
+  function bar() { var L = ['Checkout', 'Bayad', 'Tapos']; return L.map(function (t, i) { return '<span class="' + (i + 1 < S.step ? 'ok' : i + 1 === S.step ? 'on' : '') + '">' + (i + 1) + '. ' + t + '</span>'; }).join(''); }
   function head() { var o = S.o; return '<div class="oitem"><img id="oimg" alt=""><div><div class="oc">' + x(o.code) + '</div><b>' + x(model(o)) + '</b><div class="ps">' + x(specs(o)) + '</div><div class="op">' + (S.n ? P(S.n) : 'Price on request') + '</div></div></div>'; }
+  function balWhere(c) { return c === 'LBC' ? 'sa LBC branch pag-pickup' : c === 'PICK' ? 'sa shop pag-visit' : c === 'LALA' ? 'sa rider pagdating' : ''; }
+  function sumBox() { var c = S.cour, n = S.n; if (!c) return '<div class="osum muted">Pumili ng courier para makita ang downpayment.</div>'; var dp = dpFor(n, c, S.far), full = c === 'JNT';
+    return '<div class="osum"><div><span>Presyo ng unit</span><b>' + P(n) + '</b></div><div class="hl"><span>' + (full ? 'Full payment ngayon' : 'Downpayment ngayon (para ma-secure)') + '</span><b>' + P(dp) + '</b></div>' +
+      (full ? '<div><span>Shipping fee</span><b>sasabihan ka namin</b></div>' : '<div><span>Balance · ' + balWhere(c) + '</span><b>' + P(Math.max(0, n - dp)) + '</b></div>') + '</div>'; }
+  function checkout() {
+    var o = S.o, c = S.cour, fx = condRows(o).filter(function (r) { return r.k === 'f'; }).length;
+    return head() + '<div class="otrust"><span>✅ Checked &amp; tested</span><span>🛡️ Up to 7-day warranty</span><span>📸 Real photos</span><span>🔥 1 unit lang</span></div>' +
+      (fx ? '<div class="obox soft" style="margin-top:8px">🔍 Nakalista sa phone page ang buong condition — alam at tanggap ito sa pagbili.</div>' : '') +
+      '<div class="obox"><h3>1 · Paano mo matatanggap?</h3><div class="ocgrid">' + Object.keys(COUR).map(function (k) { var q = COUR[k]; return '<button class="ocour' + (c === k ? ' on' : '') + '" data-cour="' + k + '"><i>' + q.i + '</i><b>' + q.t + '</b><small>' + q.tag + '</small></button>'; }).join('') + '</div>' +
+      (c ? '<details class="otier"><summary>' + COUR[c].i + ' Paano ito gumagana?</summary><p>' + COUR[c].d + '</p><ul class="onotes">' + NOTES[c].map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul></details>' : '') +
+      (c === 'LALA' ? '<div class="opts" style="margin-top:8px"><button data-far="0" class="' + (!S.far ? 'on' : '') + '">Metro Manila</button><button data-far="1" class="' + (S.far ? 'on' : '') + '">Labas ng Metro Manila</button></div>' : '') + '</div>' +
+      (c ? '<div class="obox"><h3>2 · ' + (c === 'PICK' ? 'Details at schedule ng pickup' : 'Saan ipapadala?') + '</h3><form class="form" id="of" novalidate>' + FIELDS[c].map(function (f) {
+        return '<label for="o_' + f[0] + '">' + x(f[1]) + '</label><input id="o_' + f[0] + '" ' + (f[0] === 'email' ? 'type="email" inputmode="email" autocomplete="email"' : f[0] === 'mobile' ? 'type="tel" inputmode="tel" autocomplete="tel"' : f[0] === 'visit' ? 'type="date"' : f[0] === 'name' ? 'autocomplete="name"' : '') + ' value="' + x(S.f[f[0]] || '') + '">'; }).join('') + '</form></div>' : '') +
+      '<div class="obox"><h3>' + (c ? '3' : '2') + ' · Summary</h3>' + sumBox() +
+      '<label class="ochk"><input type="checkbox" id="agree"' + (S.agree ? ' checked' : '') + '> Sang-ayon ako sa <a href="#" data-x="tnc">Terms &amp; warranty</a> ng Kitang Aya.</label>' +
+      '<details class="otier"><summary>Ano ang nasa Terms? (30 seconds)</summary><ul class="onotes"><li>🛡️ Warranty up to 7 days — sakop ang issue na hindi nakalista sa condition.</li><li>📋 Ang nakalistang condition ay alam at tanggap sa pagbili.</li><li>💳 Ang downpayment ay pang-reserve; paunahan — first verified DP gets the unit.</li><li>📦 Ligtas na couriers lang para iwas sira o wala.</li></ul></details></div>' +
+      '<div class="err" hidden></div><div class="obar"><div><small>' + (c ? (c === 'JNT' ? 'Full payment' : 'Downpayment') : 'Pumili ng courier') + '</small><b>' + (c ? P(dpFor(S.n, c, S.far)) : '—') + '</b></div><button class="btn p" data-x="next">Magbayad →</button></div>';
+  }
+  function okDetails() {
+    var d = S.d, er = d.querySelector('.err'), c = S.cour; function bad(t) { er.hidden = false; er.textContent = t; er.scrollIntoView({ behavior: 'smooth', block: 'center' }); return false; }
+    if (!c) return bad('Pumili po muna ng courier.');
+    var miss = FIELDS[c].filter(function (f) { return !String(S.f[f[0]] || '').trim(); }); if (miss.length) return bad('Kulang pa po: ' + miss.map(function (f) { return f[1].split(' (')[0]; }).join(', '));
+    if (!/^(\+?63|0)9\d{9}$/.test(String(S.f.mobile).replace(/[^\d+]/g, ''))) return bad('Paki-check po ang contact number (hal. 0917 123 4567).');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(S.f.email || '').trim())) return bad('Paki-check po ang Gmail / email (hal. juan@gmail.com).');
+    if (!S.agree) return bad('I-check po ang "Sang-ayon ako sa Terms & warranty".');
+    er.hidden = true; return true;
+  }
   function render() {
-    var o = S.o, b = '', n = S.n, sv = save(o), rows = condRows(o), fx = rows.filter(function (r) { return r.k === 'f'; }).length;
-    if (S.step === 1) b = '<h2>Ito na ang unit mo, ka-kitang! 💪</h2>' + head() +
-      feel([['💸', sv ? 'Makakatipid ka ng ' + P(sv.s) + '. ' : 'Sulit na sulit. ', sv ? sv.p + '% mas mura kumpara sa usual na presyo sa market.' : 'Mas mura nang malaki kaysa brand new — parehong model, parehong performance.'],
-        ['⚡', 'Flagship-level performance. ', 'Mabilis pa rin sa apps, games, camera at multitasking.'],
-        ['🔍', fx ? 'Honest condition. ' : 'Walang functional issue. ', fx ? 'Nakalista lahat ng nakita ng checker namin — walang tinatago.' : 'Ito ang resulta ng checker namin.'],
-        ['🔥', '1 unit lang ito. ', 'Paunahan lang talaga, kaya i-secure na habang available pa.']]) + nav('Next: alamin muna natin');
-    if (S.step === 2) b = '<h2>Second-hand, pero sigurado 🛡️</h2><p class="ps">Bago ka umorder, ganito po ang second-hand sa Kitang Aya:</p>' +
-      feel([['✅', 'Checked & tested. ', 'Dumaan sa checker at rechecker bago i-post.'], ['📸', 'Real photos. ', 'Totoong unit mismo ang nasa litrato — pwede pa namin i-video.'], ['🛡️', 'Up to 7-day warranty. ', 'Ayon sa aming terms and conditions.'], ['📦', 'Item protection. ', 'Ligtas na couriers lang — kapag nasira habang hawak ng courier, Kitang Aya ang liable.']]) +
-      '<img class="obanner" src="assets/banner.jpg" alt="Masayang customers ng Kitang Aya"><p class="ps" style="margin:8px 0 0">Libo-libong ka-kitang na ang nakabili sa amin. 💚</p>' +
-      (C.REVIEWS || C.FACEBOOK ? '<a class="btn o" style="width:100%;margin-top:8px" target="_blank" rel="noopener" href="' + x(C.REVIEWS || C.FACEBOOK) + '">⭐ Tingnan ang reviews sa Facebook</a>' : '') + nav('Next: pili ng courier');
-    if (S.step === 3) b = '<h2>Paano mo matatanggap? 🚚</h2><p class="ps">Limited lang po ang couriers natin dahil <b>sensitive at takaw-mata ang gadgets</b> — <b>safety at security</b> ang inuuna namin. Walang ordinaryong COD para hindi masira o mawala ang phone.</p>' +
-      '<div class="ocgrid">' + Object.keys(COUR).map(function (k) { var c = COUR[k]; return '<button class="ocour' + (S.cour === k ? ' on' : '') + '" data-cour="' + k + '"><i>' + c.i + '</i><b>' + c.t + '</b><small>' + c.tag + '</small></button>'; }).join('') + '</div>' +
-      (S.cour ? '<div class="obox soft ocd">' + COUR[S.cour].i + ' ' + COUR[S.cour].d + '</div>' : '') +
-      (S.cour === 'LALA' ? '<div class="obox"><h3>📍 Saan po kayo?</h3><div class="opts"><button data-far="0" class="' + (!S.far ? 'on' : '') + '">Metro Manila</button><button data-far="1" class="' + (S.far ? 'on' : '') + '">Labas ng Metro Manila<br><small>Rizal, Bulacan, Cavite, Laguna, Batangas…</small></button></div></div>' : '') + nav('Next: downpayment', !!S.cour);
-    if (S.step === 4) { var dp = dpFor(n, S.cour, S.far), full = S.cour === 'JNT';
-      b = '<h2>' + (full ? 'Full payment para sa J&T' : 'Downpayment para ma-secure ang unit 🔐') + '</h2>' + head() +
-        '<div class="odp"><small>' + (full ? 'Babayaran ngayon (plus shipping fee)' : 'Downpayment ngayon') + '</small><b>' + P(dp) + '</b>' + (full ? '' : '<small>Balance <b>' + P(Math.max(0, n - dp)) + '</b> — ' + (S.cour === 'LBC' ? 'babayaran sa LBC branch pag-pickup' : S.cour === 'PICK' ? 'babayaran sa shop pag-visit' : 'babayaran pagdating ng item sa inyo') + '</small>') + '</div>' +
-        '<div class="obox soft"><p style="margin:0">Required po talaga ang downpayment bossing, dahil isa po yun sa <b>assurance ng shop</b> para makaiwas sa mga bogus buyer 😊 Iniingatan po kasi namin ang cellphone na aming binebenta — bukod sa mura na ang presyo, <b>very limited lamang ang stocks</b>, kaya iniiwasan naming mapunta sa buyer na hindi sure o responsable, at iniiwasan namin ang return o cancellation 😊</p></div>' +
-        '<details class="otier"><summary>Paano kinukuwenta ang downpayment?</summary><table><tr><td>₱5,000 pababa</td><td>₱500</td></tr><tr><td>₱5,001 – ₱10,000</td><td>₱1,000</td></tr><tr><td>₱10,001 – ₱19,999</td><td>₱2,250</td></tr><tr><td>₱20,000 – ₱29,999</td><td>₱3,250</td></tr><tr><td>₱30,000 – ₱39,999</td><td>₱4,250</td></tr><tr><td>₱40,000 – ₱49,999</td><td>₱5,250</td></tr><tr><td colspan="2">…at tuloy-tuloy (+₱1,000 kada ₱10,000). Lalamove sa labas ng Metro Manila: minimum ₱1,000.</td></tr></table></details>' + nav('Next: terms & warranty'); }
-    if (S.step === 5) b = '<h2>Terms, conditions at warranty 📄</h2><p class="ps">Mangyari lamang na basahin bago umorder — para malinaw sa ating dalawa.</p>' +
-      feel([['🛡️', 'Warranty ', 'ayon sa terms (up to 7 days) — sakop ang mga issue na hindi nakalista sa condition.'], ['📋', 'Ang nakalistang condition ', 'at diagnosis ay alam at tanggap na sa pagbili.'], ['💳', 'Ang downpayment ', 'ay para i-reserve ang unit; ang balance ay sa pagdating o pickup.'], ['📦', 'Kapag nasira ang item ', 'habang hawak ng courier, Kitang Aya ang liable.']]) +
-      '<button class="btn o" data-x="tnc" style="width:100%">📖 Basahin ang buong Terms & Conditions</button>' +
-      '<label class="ochk"><input type="checkbox" id="agree"' + (S.agree ? ' checked' : '') + '> Nabasa ko at <b>sang-ayon ako</b> sa Terms & Conditions at warranty ng Kitang Aya Phoneshop.</label>' + nav('Next: magbayad', S.agree);
-    if (S.step === 6) b = pay();
-    if (S.step === 7) b = done();
-    S.d.querySelector('#ost').innerHTML = S.step < 7 ? bar() : ''; S.d.querySelector('#obody').innerHTML = b; S.d.querySelector('.ppin').scrollTop = 0; S.d.scrollTop = 0;
+    var o = S.o, b = '';
+    if (S.step === 1) b = checkout();
+    if (S.step === 2) b = pay();
+    if (S.step === 3) b = done();
+    S.d.querySelector('#ost').innerHTML = S.step < 3 ? bar() : ''; S.d.querySelector('#obody').innerHTML = b; if (S.step !== 1 || !S.keep) { S.d.querySelector('.ppin').scrollTop = 0; S.d.scrollTop = 0; } S.keep = false;
     var im = S.d.querySelector('#oimg') || S.d.querySelector('#oimg2'); if (im) Promise.resolve(o.front ? 'img/t/' + o.code + '-F.jpg' : soon(o)).then(function (u) { im.src = u; });
-    var ag = S.d.querySelector('#agree'); if (ag) ag.onchange = function () { S.agree = ag.checked; S.d.querySelector('[data-x=next]').disabled = !ag.checked; };
-    if (S.step === 6) wirePay();
+    var ag = S.d.querySelector('#agree'); if (ag) ag.onchange = function () { S.agree = ag.checked; };
+    var f = S.d.querySelector('#of'); if (f && S.step === 1) f.oninput = function (e) { if (e.target.id) S.f[e.target.id.slice(2)] = e.target.value; };
+    if (S.step === 2) wirePay();
   }
   function accts() { return (O.PAY || []).filter(function (a) { return a.label && a.number; }); }
   function acctPanel(i) {
@@ -97,14 +104,12 @@
   }
   function pay() {
     var c = S.cour, dp = dpFor(S.n, c, S.far), A = accts(); S.acct = S.acct || 0;
-    return '<h2>Magbayad at i-send ang details 🧾</h2>' +
-      '<div class="odp sm"><small>' + (c === 'JNT' ? 'Full payment + shipping fee' : 'Downpayment') + ' · ' + x(S.o.code) + '</small><b>' + P(dp) + '</b></div>' +
-      '<div class="obox"><h3>1 · Pumili ng account na papadalhan</h3>' + (A.length ? '<div class="otabs">' + A.map(function (a, i) { return '<button data-acct="' + i + '" class="' + (a.kind || '') + (i === S.acct ? ' on' : '') + '">' + x(a.label) + '</button>'; }).join('') + '</div><div id="opanel" class="opanel">' + acctPanel(S.acct) + '</div>' : '<p class="ps">I-message po kami para sa account details 💬</p>') + '</div>' +
-      '<div class="obox soft opol"><p>📸 <b>Paki-send po ang screenshot pagkatapos magbayad</b> para ma-tag sa\'yo ang item. Kapag walang screenshot, hindi po masasama sa record.</p><p>⏱️ <b>First to send DP policy:</b> paunahan po tayo dito — babasehan namin ang oras na nakalagay sa resibo. Kapag naunahan ka, pwede kang <b>magpa-refund</b> o <b>pumili ng ibang unit</b>.</p></div>' +
-      '<div class="obox"><h3>2 · Upload ang screenshot</h3><label class="oup" id="upl"><input type="file" accept="image/*" id="shot"><span>📷 Tap para pumili</span></label></div>' +
-      '<div class="obox"><h3>3 · ' + (c === 'PICK' ? 'Schedule ng pickup' : 'Saan ipapadala') + '</h3><form class="form" id="of" novalidate>' + FIELDS[c].map(function (f) { return '<label for="o_' + f[0] + '">' + x(f[1]) + '</label><input id="o_' + f[0] + '" ' + (f[0] === 'email' ? 'type="email" inputmode="email"' : f[0] === 'mobile' ? 'type="tel" inputmode="tel" placeholder="09XX XXX XXXX"' : f[0] === 'visit' ? 'type="date"' : '') + ' value="' + x(S.f[f[0]] || '') + '">'; }).join('') +
-      (c === 'LALA' ? '<label>GOOGLE MAPS SCREENSHOT</label><label class="oup" id="upm"><input type="file" accept="image/*" id="map"><span>🗺️ Tap para pumili</span></label>' : '') +
-      '<ul class="onotes">' + NOTES[c].map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul><div class="err" hidden></div><button class="btn p big" type="submit" id="osend">✅ Send order</button></form></div>' + trust();
+    return '<div class="odp sm"><small>' + (c === 'JNT' ? 'Full payment + shipping fee' : 'Downpayment') + ' · ' + x(S.o.code) + ' · ' + x(model(S.o)) + '</small><b>' + P(dp) + '</b></div>' +
+      '<div class="obox"><h3>1 · I-send ang bayad dito</h3>' + (A.length ? '<div class="otabs">' + A.map(function (a, i) { return '<button data-acct="' + i + '" class="' + (a.kind || '') + (i === S.acct ? ' on' : '') + '">' + x(a.label) + '</button>'; }).join('') + '</div><div id="opanel" class="opanel">' + acctPanel(S.acct) + '</div>' : '<p>Paki-message po kami para sa account.</p>') + '</div>' +
+      '<form id="of" novalidate><div class="obox"><h3>2 · Upload ang screenshot ng bayad</h3><label class="oup" id="upl"><input type="file" accept="image/*" id="shot"><span>📷 Tap para pumili</span></label>' +
+      (c === 'LALA' ? '<h3 style="margin-top:12px">Google Maps screenshot ng location</h3><label class="oup" id="upm"><input type="file" accept="image/*" id="map"><span>🗺️ Tap para pumili</span></label>' : '') +
+      '<p class="ps" style="margin:8px 0 0">⏱️ Paunahan: babasehan ang oras sa resibo. Kapag naunahan ka, ililipat namin ang DP sa ibang unit o ibabalik.</p></div>' +
+      '<div class="err" hidden></div><div class="obar"><button type="button" class="btn o" data-x="prev">← Balik</button><button class="btn p" type="submit" id="osend">✅ Place order</button></div></form>' + trust();
   }
   function trust() {
     var v = (O.VLOGS || []).filter(Boolean).slice(0, 2);
@@ -134,10 +139,10 @@
     if (c === 'LALA' && !S.map) return bad('Paki-upload po ang screenshot ng location sa Google Maps.');
     er.hidden = true; var bt = d.querySelector('#osend'); bt.disabled = true; bt.innerHTML = '<span class="spin"></span> Sending… huwag isara';
     var o = S.o, body = { t: 'order', s: SID, code: o.code, item: model(o) + (o.storage ? ' ' + o.storage : ''), price: S.n, dp: dpFor(S.n, c, S.far), courier: COUR[c].t + ' · ' + COUR[c].tag, far: S.far, f: S.f, shot: S.shot, map: S.map, page: location.href };
-    if (!URL_) { bt.disabled = false; bt.textContent = '✅ Send order'; return bad('Hindi pa naka-set ang order system. Paki-message po kami sa Messenger.'); }
+    if (!URL_) { bt.disabled = false; bt.textContent = '✅ Place order'; return bad('Hindi pa naka-set ang order system. Paki-message po kami sa Messenger.'); }
     fetch(URL_, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }).then(function (j) {
-      if (j && j.sold && window.KA_SOLD) { window.KA_SOLD.hide([o.code]); } if (!j || !j.ok) throw new Error((j && j.error) || 'not saved'); S.id = j.id; ev('order_sent', o.code); flush(); S.step = 7; render();
-    }).catch(function (e) { bt.disabled = false; bt.textContent = '✅ Send order'; bad('Hindi na-send (' + e.message + '). Subukan ulit, o i-message po kami kasama ang screenshot.'); });
+      if (j && j.sold && window.KA_SOLD) { window.KA_SOLD.hide([o.code]); } if (!j || !j.ok) throw new Error((j && j.error) || 'not saved'); S.id = j.id; ev('order_sent', o.code); flush(); S.step = 3; render();
+    }).catch(function (e) { bt.disabled = false; bt.textContent = '✅ Place order'; bad('Hindi na-send (' + e.message + '). Subukan ulit, o i-message po kami kasama ang screenshot.'); });
   }
   function done() {
     var o = S.o, c = S.cour, p = phone();
@@ -148,12 +153,12 @@
   }
   function act(e) {
     var a = e.target.closest('[data-x],[data-cour],[data-far]'); if (!a) return; var k = a.dataset.x;
-    if (a.dataset.cour) { S.cour = a.dataset.cour; if (S.cour !== 'LALA') S.far = false; render(); var n = S.d.querySelector('[data-x=next]'); if (n) n.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
-    if (a.dataset.far) { S.far = a.dataset.far === '1'; render(); return; }
+    if (a.dataset.cour) { S.cour = a.dataset.cour; if (S.cour !== 'LALA') S.far = false; S.keep = true; var y = S.d.scrollTop; render(); S.d.scrollTop = y; var fm = S.d.querySelector('#of'); if (fm) fm.scrollIntoView({ behavior: 'smooth', block: 'start' }); ev('order_courier', S.o.code, S.cour); return; }
+    if (a.dataset.far) { S.far = a.dataset.far === '1'; S.keep = true; var y2 = S.d.scrollTop; render(); S.d.scrollTop = y2; return; }
     if (k === 'close') { S.d.remove(); S = null; return; }
     if (k === 'prev') { S.step--; render(); }
-    if (k === 'next') { if (a.disabled) return; S.step++; if (S.step === 4) ev('order_courier', S.o.code, S.cour); render(); }
-    if (k === 'tnc') { var t = $e('div', 'pp otnc', '<div class="ppbar"><button class="back">← Balik sa order</button></div><iframe title="Terms and Conditions" src="' + x(O.TNC_PREVIEW || '') + '"></iframe>'); t.querySelector('.back').onclick = function () { t.remove(); }; document.body.appendChild(t); }
+    if (k === 'next') { if (S.step === 1 && !okDetails()) return; S.step++; render(); }
+    if (k === 'tnc') { e.preventDefault(); var t = $e('div', 'pp otnc', '<div class="ppbar"><button class="back">← Balik sa order</button></div><iframe title="Terms and Conditions" src="' + x(O.TNC_PREVIEW || '') + '"></iframe>'); t.querySelector('.back').onclick = function () { t.remove(); }; document.body.appendChild(t); }
   }
 
   /* ── hook into the phone page: GET NOW button + stats ── */

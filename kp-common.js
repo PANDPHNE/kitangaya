@@ -155,3 +155,20 @@ function kpInfoHtml(o){var cond=kpCondLines(o);
    '<div class="m">'+kpEsc([o.status||'',o.sold?'SOLD':'',o.postedTxt?'posted '+o.postedTxt:'not posted yet'].filter(Boolean).join(' · '))+'</div>'+
    '<div style="margin-top:8px;font-weight:600">Condition</div><ul>'+cond.map(function(x){return '<li>'+kpEsc(x)+'</li>'}).join('')+'</ul>'+
    (o.diag?'<div class="m" style="margin-top:6px">Original diagnosis (Sheet B): '+kpEsc(o.diag)+'</div>':'')}
+/* Dec 7 · SELL LINE: one short, natural, lively Taglish line per unit for CS (from its real data only: tags, price, condition, savings).
+   A few versions per type; the item code picks one, so a list of picks does not repeat itself. */
+function kpSell(o){
+  var n=kpNumTxt(o.saleTxt)||kpNumTxt(o.priceTxt)||0,t=o.tags||[],has=function(x){return t.indexOf(x)>=0},d=String(o.diag||'').toLowerCase(),clean=/^\s*no issue/.test(d),
+    cosm=!clean&&!/lcd|display|line|burn|amoled|flicker|ghost|touch|camera not|no signal|signal|face ?id|fingerprint|speaker|mic|charging|battery|bh|wifi|bluetooth|lock/.test(d),
+    k=kpNumTxt(o.code)||0,pick=function(a){return a[k%a.length]},m=Number(o.market)||0,out=[];
+  if(has('TABLET'))out.push(pick(['Malaki ang screen — pang-aral, pang-Netflix, pang-work. Sulit na sulit. 📲','Swak sa online class at movies — laki ng screen, gaan sa bulsa. 📲']));
+  else if(has('GAMING'))out.push(pick(['Pang-ML at COD na smooth — hindi ka bibitinin sa laro. 🎮','Lakas sa games, bilis sa apps — pang-rank up talaga. 🎮']));
+  else if(has('CAMERA'))out.push(pick(['Pang-content ang camera — ganda kumuha ng photos at videos. 📷','Camera na pang-flex — swak sa vlog, reels at selfies. 📷']));
+  else if(n>=15000)out.push(pick(['Flagship ang dating, pero hindi flagship ang presyo. 🔥','Premium feel sa sulit na presyo — iba talaga pag flagship. 🔥']));
+  else out.push(pick(['Budget-friendly pero hindi tinipid sa performance. ✨','Sulit pang-daily — mabilis, maaasahan, abot-kaya. ✨']));
+  if(clean)out.push(pick(['Malinis, walang issue — gamit na agad pagdating.','Walang issue na nakita ng checker — plug and play.']));
+  else if(cosm)out.push(pick(['Panlabas lang ang issue — parehong lakas sa loob, mas mura pa.','Cosmetic lang \'yan — performance, buo pa rin.']));
+  else out.push(pick(['Mamaw pa rin sa specs — kaya ganito kababa ang presyo. Ipa-video natin para sure. 🎥','Nakalista lahat ng issue, walang tinatago — kaya sobrang sulit ng presyo.']));
+  if(m&&n&&m>n)out.push('Tipid ng ₱'+Math.round(m-n).toLocaleString('en-US')+' vs market price. 💸');
+  return out.join(' ');
+}

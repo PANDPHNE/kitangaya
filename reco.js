@@ -104,7 +104,7 @@ function out() {
     c.fillStyle = '#fff'; c.font = '500 26px Onest'; c.fillText('1 unit each · paunahan lang · real photos', 56, H - 30);
   });
   var t = 'Eto ang top picks namin ' + budLabel() + ' 🔥 (1 unit each, paunahan!)\n\n' + PICK.map(function (o, i) {
-    return (i + 1) + '️⃣ ' + o.code + ' · ' + title(o) + (specs(o) ? ' · ' + specs(o) : '') + '\n   ' + peso(num(o)) + ' · ' + cond1(o);
+    return (i + 1) + '️⃣ ' + o.code + ' · ' + title(o) + (specs(o) ? ' · ' + specs(o) : '') + '\n   ' + peso(num(o)) + ' · ' + cond1(o) + '\n   ✨ ' + kpSell(o);
   }).join('\n\n') + '\n\nReply mo lang ang CODE + DP screenshot para sa\'yo na. 💪\nGusto mo muna ng video? Reply VIDEO + code.';
   $('txt').value = t;
   var mt = 'Hi Kitang Aya! Interested ako sa: ' + PICK.map(function (o) { return o.code; }).join(', ');
