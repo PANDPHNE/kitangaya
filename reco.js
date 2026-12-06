@@ -73,7 +73,7 @@ function fit(c, t, w) { t = String(t); if (c.measureText(t).width <= w) return t
 function budLabel() { var lo = nOf($('bmin').value), hi = nOf($('bmax').value); if (lo || hi) return (lo ? peso(lo) : '') + (lo && hi ? ' – ' : hi ? 'up to ' : '+') + (hi ? peso(hi) : ''); if (BUD) return BUD[0]; if (LIKE) return 'kapareho ng ' + title(LIKE) + (LIKE.storage ? ' ' + LIKE.storage : ''); return 'para sa\'yo'; }
 var DRAWN = 0;
 function out() {
-  $('outBox').hidden = !PICK.length; if (!PICK.length) return;
+  $('outBox').hidden = !PICK.length; $('sbar').hidden = !PICK.length; $('sbN').textContent = PICK.length + ' pick' + (PICK.length > 1 ? 's' : '') + ' ready'; if (!PICK.length) { document.body.classList.remove('sheet'); return; }
   var my = ++DRAWN, cv = $('cv'), c = cv.getContext('2d'), W = 1080, H = 1350;
   Promise.all([kpFontsReady(), document.fonts.load('800 40px Onest').catch(function () {})].concat(PICK.map(function (o) { return kpLoadImg('img/f/' + o.code + '-F.jpg').catch(function () { return null; }); }))).then(function (im) {
     if (my !== DRAWN) return; im = [im[0]].concat(im.slice(2));
@@ -111,6 +111,8 @@ function out() {
   $('msgr').hidden = !C.MESSENGER; if (C.MESSENGER) $('msgr').href = C.MESSENGER + (C.MESSENGER.indexOf('?') < 0 ? '?' : '&') + 'text=' + encodeURIComponent(mt);
 }
 function blob() { return new Promise(function (ok) { $('cv').toBlob(ok, 'image/png'); }); }
+$('sbGo').onclick = function () { document.body.classList.add('sheet'); };
+$('kx').onclick = $('kbg').onclick = function () { document.body.classList.remove('sheet'); };
 $('copyTxt').onclick = function () { var t = $('txt'); t.select(); try { navigator.clipboard.writeText(t.value).then(function () { toast('Message copied'); }, function () { document.execCommand('copy'); toast('Message copied'); }); } catch (e) { document.execCommand('copy'); toast('Message copied'); } };
 $('copyImg').onclick = function () { blob().then(function (b) { try { return navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]).then(function () { toast('Picture copied · paste it in the chat'); }); } catch (e) { toast('This browser cannot copy pictures · use Save picture'); } }).catch(function () { toast('This browser cannot copy pictures · use Save picture'); }); };
 $('dlImg').onclick = function () { blob().then(function (b) { var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'kitang-aya-picks.png'; document.body.appendChild(a); a.click(); a.remove(); }); };

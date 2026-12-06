@@ -40,9 +40,19 @@ header p{margin:0;opacity:.85;font-size:.92rem}
 .btn.p{background:var(--g);color:var(--lime)}.btn.o{background:#fff;border:2px solid var(--g);color:var(--g)}.btn.l{background:#0866FF;color:#fff}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;z-index:99}
 .empty{background:#fff;border-radius:16px;padding:18px;text-align:center;color:var(--mut);box-shadow:var(--sh)}
+
+/* Dec 7 · desktop: picks stay on the right while the choices scroll on the left · phone: a bottom bar opens the picks as a sheet */
+.kx,.kbg{display:none}
+.sbar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(0,0,0,.08);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px}
+.sbar div{flex:1;min-width:0}.sbar b{display:block}.sbar span{color:var(--mut);font-size:.82rem}
+@media(min-width:1000px){.wrap.lay{max-width:1280px;display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:18px;align-items:start}
+ .rc{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}.rc .out{grid-template-columns:1fr}.rc .out textarea{min-height:200px}.sbar{display:none!important}}
+@media(max-width:999px){#outBox{display:none}body.sheet #outBox{display:block;position:fixed;left:0;right:0;bottom:0;z-index:60;margin:0;max-height:90vh;overflow:auto;border-radius:20px 20px 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+ body.sheet .kbg{display:block;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:55}body.sheet .kx{display:flex;position:absolute;right:12px;top:10px;width:40px;height:40px;border-radius:50%;border:0;background:#EEE7DD;align-items:center;justify-content:center;cursor:pointer}
+ .out{grid-template-columns:1fr}.out canvas{max-height:52vh;width:auto;max-width:100%;margin:0 auto;display:block}.out textarea{min-height:160px}}
 </style></head><body>
 <header><div class="wrap"><a href="./">← All phones</a><h1>Pick for me: <em>3 best phones</em> for your budget</h1><p>Choose a budget and what you need. We show the best 3 available right now (one unit each, paunahan lang).</p></div></header>
-<main class="wrap">
+<main class="wrap lay"><div class="lc">
  <div class="step"><h2>1 · Budget</h2><div class="chips" id="bud"></div>
   <div class="row"><span>or type:</span><input id="bmin" inputmode="numeric" placeholder="from ₱"><span>to</span><input id="bmax" inputmode="numeric" placeholder="up to ₱"></div></div>
  <div class="step"><h2>2 · Brand <small>(optional)</small></h2><div class="chips" id="brand"></div></div>
@@ -50,13 +60,15 @@ header p{margin:0;opacity:.85;font-size:.92rem}
  <div class="step"><h2>Sold out na ang gusto mo? <small>Type its item code, we find the closest ones</small></h2>
   <div class="row"><input id="like" placeholder="e.g. KA1234" style="width:180px;text-transform:uppercase"><button class="btn o" id="likeGo">Find similar</button><span class="note" id="likeMsg"></span></div></div>
  <div class="step"><h2 id="rhd">Best matches</h2><div class="note">Tap a phone to add or remove it (up to 3). The top 3 are picked for you.</div><div class="res" id="res"></div></div>
- <div class="step" id="outBox" hidden><h2>Your picks · ready to send</h2>
+ </div><div class="rc"><div class="kbg" id="kbg"></div>
+ <div class="step" id="outBox" hidden><button class="kx" id="kx" aria-label="Close">✕</button><h2>Your picks · ready to send</h2>
   <div class="out"><div><canvas id="cv" width="1080" height="1350" aria-label="Picture of the 3 picks"></canvas>
    <div class="btns"><button class="btn p" id="shareImg">📤 Share picture</button><button class="btn o" id="copyImg">📋 Copy picture</button><button class="btn o" id="dlImg">⬇ Save picture</button></div></div>
    <div><textarea id="txt" aria-label="Message text"></textarea>
    <div class="btns"><button class="btn p" id="copyTxt">📋 Copy message</button><a class="btn l" id="msgr" target="_blank" rel="noopener">💬 Send these codes on Messenger</a></div>
    <div class="note">Staff: paste the picture + message in Meta Business Suite. No links needed — the buyer just replies with the code.</div></div></div></div>
- <div style="height:40px"></div>
+ </div><div style="height:90px"></div>
 </main>
+<div class="sbar" id="sbar" hidden><div><b id="sbN">3 picks ready</b><span>Picture + message to send</span></div><button class="btn p" id="sbGo">📤 Send picks</button></div>
 <script src="config.js"></script><script src="kp-common.js"></script><script src="reco.js"></script>
 </body></html>
