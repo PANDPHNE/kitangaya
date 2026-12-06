@@ -109,13 +109,21 @@ $('dlImg').onclick = function () { blob().then(function (b) { var a = document.c
 $('shareImg').onclick = function () { blob().then(function (b) { var f = new File([b], 'kitang-aya-picks.png', { type: 'image/png' });
   if (navigator.canShare && navigator.canShare({ files: [f] })) return navigator.share({ files: [f], text: $('txt').value }).catch(function () {});
   $('dlImg').onclick(); toast('Picture saved · send it with the copied message'); try { navigator.clipboard.writeText($('txt').value); } catch (e) {} }); };
-$('likeGo').onclick = function () { var k = $('like').value.trim().toUpperCase(); LIKE = ALL.find(function (o) { return o.code === k; }) || null;
-  $('likeMsg').textContent = !k ? '' : LIKE ? 'Closest to ' + LIKE.code + ' (' + peso(num(LIKE)) + ')' : k + ' is not on the list anymore · pick a budget instead';
-  if (LIKE) { BUD = null; $('bmin').value = ''; $('bmax').value = ''; } drawAll(true); };
+/* Dec 7: the sold phone is looked up in the full list loaded at start (incl. units sold minutes ago) and in data/sold.json (sold units from the inventory) */
+var FULL = [], SOLDP = null;
+function soldList() { return SOLDP || (SOLDP = fetch('data/sold.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) { return d.items || []; }).catch(function () { return []; })); }
+$('likeGo').onclick = function () { var k = $('like').value.trim().toUpperCase().replace(/\s/g, ''); if (/^\d+$/.test(k)) k = 'KA' + k;
+  if (!k) { LIKE = null; $('likeMsg').textContent = ''; drawAll(true); return; }
+  $('likeMsg').textContent = 'Looking for ' + k + '…';
+  var hit = FULL.find(function (o) { return o.code === k; });
+  (hit ? Promise.resolve(hit) : soldList().then(function (l) { return l.find(function (o) { return o.code === k; }) || null; })).then(function (o) {
+    LIKE = o && num(o) ? o : null;
+    $('likeMsg').textContent = LIKE ? 'Phones like ' + LIKE.code + ' · ' + title(LIKE) + ' · ' + peso(num(LIKE)) + (ALL.indexOf(LIKE) < 0 ? ' (sold)' : '') : k + ' not found · check the code, or pick a budget instead';
+    if (LIKE) { BUD = null; $('bmin').value = ''; $('bmax').value = ''; } drawAll(true); }); };
 $('like').onkeydown = function (e) { if (e.key === 'Enter') $('likeGo').onclick(); };
 ['bmin', 'bmax'].forEach(function (i) { $(i).oninput = function () { BUD = null; drawAll(true); }; });
 fetch('data/catalog.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) {
-  ALL = d.items || []; var q = new URLSearchParams(location.search);
+  ALL = d.items || []; FULL = ALL.slice(); var q = new URLSearchParams(location.search);
   if (q.get('like')) { $('like').value = q.get('like'); $('likeGo').onclick(); } else drawAll(true);
   var u = (C.ORDER || {}).URL; if (!u) return;   // phones sold in the last minutes (Shop Circle › _SOLD NOW) drop out
   fetch(u, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ t: 'sold', codes: ALL.map(function (o) { return o.code; }) }) })

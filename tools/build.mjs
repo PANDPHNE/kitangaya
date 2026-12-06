@@ -71,6 +71,8 @@ for (let i = 0; i < jobs.length; i += 6) await Promise.all(jobs.slice(i, i + 6).
 for (const o of cat.items) if (bad.has(o.code)) { delete o.front; delete o.back; delete o.layout; }
 try { await storageAbout(); } catch (e) { console.warn('STORAGE/ABOUT skipped: ' + e.message); } finally { try { (await import('./blur.mjs')).ocrStop(); } catch (e) {} }
 for (const o of cat.items) { if (o.front) { o.front = 1; o.back = 1; if (saOk.has(o.code + 'S')) o.s = 1; if (saOk.has(o.code + 'A')) o.a = 1; } }   // file ids are not needed on the site
+// Dec 7: sold units (code, model, storage, colour, price, tags only) go to their own file, read only by PICK FOR ME ('like a sold code')
+const soldList = cat.sold || []; delete cat.sold; await fs.writeFile('dist/data/sold.json', JSON.stringify({ items: soldList }));
 await fs.writeFile('dist/data/catalog.json', JSON.stringify(cat));
 await fs.writeFile('dist/.nojekyll', '');
 console.log(`items ${cat.items.length} · photos ok ${ok} · failed ${fail}`);
