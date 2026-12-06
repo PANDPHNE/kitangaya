@@ -97,7 +97,7 @@ function open(o,noPush){if(!o)return;close(true);var i=ALL.indexOf(o),p=phone(),
    '<div class="promises">'+(C.PROMISES||[]).map(function(x){return '<div>'+esc(x)+'</div>'}).join('')+'</div>'+
    condBox(o)+
    '<div class="box" id="fbx"><h3>Reserve it or ask us</h3><p class="ps" style="margin:0">Leave your number and we\'ll message you. Free to ask, no pressure.</p><div id="fslot"></div></div>'+
-   '</div></div><div class="sec"><h2>Similar phones, similar price</h2></div><div class="sim" id="sim"></div></div>'+
+   '</div></div><div class="sec"><h2>Similar phones, similar price</h2><a class="lnk" href="reco.html?like='+encodeURIComponent(o.code)+'">🎯 Pick 3 for me</a></div><div class="sim" id="sim"></div></div>'+
    '<div class="dock">'+(C.MESSENGER?'<a class="btn l" target="_blank" rel="noopener" data-msg="'+esc(mText(o))+'" href="'+esc(mUrl(o))+'">💬 Chat</a>':'')+(p?'<a class="btn o sq" href="tel:'+p+'" aria-label="Call">📞</a>':'')+'<button class="btn p" data-a="reserve">Reserve '+esc(o.code)+'</button></div>';
   document.body.appendChild(d);document.body.style.overflow='hidden';PP=d;if(window.KA_AFTER_OPEN)try{window.KA_AFTER_OPEN(o,d)}catch(e){}
   formInto(d.querySelector('#fslot'),o,'Reserve this unit');
@@ -176,7 +176,7 @@ var SOLDSET={};
 function soldAsk(codes){var u=(C.ORDER||{}).URL;if(!u||!codes.length)return Promise.resolve([]);return fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({t:'sold',codes:codes})}).then(function(r){return r.json()}).then(function(j){return (j&&j.ok&&j.sold)||[]}).catch(function(){return []})}
 function soldHide(list){if(!list.length)return;list.forEach(function(c){SOLDSET[c]=1});var before=ALL.length;ALL=ALL.filter(function(o){return !SOLDSET[o.code]});if(ALL.length!==before){var s=$('sub');if(s)s.innerHTML=s.innerHTML.replace(/\d+ phones/,ALL.length+' phones');draw(true)}
  var pp=document.querySelector('.pp:not(.ord)'),k=pp&&pp.getAttribute('data-code');if(k&&SOLDSET[k])soldMark(pp)}
-function soldMark(pp){if(!pp||pp.querySelector('.osold'))return;var cta=pp.querySelector('.cta');var b=document.createElement('div');b.className='osold';b.innerHTML='<b>SOLD na po ang unit na ito 💚</b><span>Naunahan na po — tingnan ang ibang units na available pa.</span>';if(cta){cta.parentNode.insertBefore(b,cta);cta.style.display='none'}else pp.appendChild(b);[].forEach.call(pp.querySelectorAll('[data-a=reserve],.btn.get'),function(x){x.style.display='none'})}
+function soldMark(pp){if(!pp||pp.querySelector('.osold'))return;var cta=pp.querySelector('.cta');var b=document.createElement('div');b.className='osold';b.innerHTML='<b>SOLD na po ang unit na ito 💚</b><span>Naunahan na po — <a href="reco.html?like='+encodeURIComponent(pp.getAttribute('data-code')||'')+'">tingnan ang 3 pinaka-kapareho →</a></span>';if(cta){cta.parentNode.insertBefore(b,cta);cta.style.display='none'}else pp.appendChild(b);[].forEach.call(pp.querySelectorAll('[data-a=reserve],.btn.get'),function(x){x.style.display='none'})}
 function soldSweep(){soldAsk(ALL.map(function(o){return o.code})).then(soldHide)}
 window.KA_SOLD={ask:soldAsk,set:SOLDSET,mark:soldMark,hide:soldHide};
 window.KA_APP={nice:nice,num:num,model:model,phone:phone,condRows:condRows,copyTxt:copyTxt,mUrl:mUrl,toast:toast,specs:specs,save:save,soon:soon};

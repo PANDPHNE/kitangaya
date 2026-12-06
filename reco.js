@@ -1,0 +1,123 @@
+/* Kitang Aya · PICK FOR ME (Dec 7, 2026)
+ * Budget + brand + use (or a sold item's code) → the 3 closest AVAILABLE phones,
+ * as one picture (1080×1350) + a Messenger text with codes only (no links needed).
+ * Same data as the catalog (data/catalog.json); phones sold in the last minutes are removed (Shop Circle › _SOLD NOW). */
+var C = window.KA_CONFIG || {}, ALL = [], PICK = [], BUD = null, BRAND = '', USE = '', LIKE = null;
+function $(i) { return document.getElementById(i); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function num(o) { return kpNumTxt(o.saleTxt) || kpNumTxt(o.priceTxt) || 0; }
+function peso(n) { return '₱' + Math.round(n).toLocaleString('en-US'); }
+function tag(o, t) { return (o.tags || []).indexOf(t) >= 0; }
+function noIssue(o) { return /^\s*no issue/i.test(o.diag || ''); }
+function title(o) { var b = String(o.brand || '').trim(), u = String(o.unit || '').trim(); if (b && u.toUpperCase().indexOf(b.toUpperCase()) === 0) b = ''; return [b, u].filter(Boolean).join(' '); }
+function specs(o) { return [o.storage, o.color].filter(Boolean).join(' · '); }
+function cond1(o) { var l = kpCondLines(o).filter(function (x) { return !/^no issue/i.test(x); }); return noIssue(o) && !l.length ? 'No issue · malinis, gumagana lahat' : (l[0] || 'See condition') + (l.length > 1 ? ' +' + (l.length - 1) + ' more' : ''); }
+function toast(t) { var d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2200); }
+function nOf(v) { var n = Number(String(v || '').replace(/[^\d]/g, '')); return n || 0; }
+
+var BUDS = [['Under ₱5k', 0, 5000], ['₱5k – 10k', 5000, 10000], ['₱10k – 15k', 10000, 15000], ['₱15k – 20k', 15000, 20000], ['₱20k – 30k', 20000, 30000], ['₱30k+', 30000, 1e9]];
+var BRANDS = [['Any', ''], ['Samsung', 'samsung'], ['iPhone', 'iphone'], ['Other brands', 'other'], ['Tablet', 'tablet']];
+var USES = [['Any', ''], ['🎮 Gaming', 'gaming'], ['📷 Camera', 'camera'], ['✨ No issue', 'noissue'], ['💸 Lowest price', 'cheap']];
+
+function brandOk(o) {
+  var s = (o.brand + ' ' + o.unit).toLowerCase(), ip = tag(o, 'IPHONE') || /iphone|apple/.test(s), tab = tag(o, 'TABLET');
+  return !BRAND || (BRAND === 'samsung' ? /samsung/.test(s) && !tab : BRAND === 'iphone' ? ip : BRAND === 'tablet' ? tab : !/samsung/.test(s) && !ip && !tab);
+}
+function useOk(o) { return !USE || USE === 'cheap' || (USE === 'gaming' ? tag(o, 'GAMING') : USE === 'camera' ? tag(o, 'CAMERA') : noIssue(o)); }
+/** Ranking: inside the budget first, closest to the middle of the budget (or to the sold phone), same brand as the sold phone first. */
+function ranked() {
+  var lo = nOf($('bmin').value), hi = nOf($('bmax').value);
+  if (!lo && !hi && BUD) { lo = BUD[1]; hi = BUD[2]; }
+  if (LIKE && !lo && !hi) { var p = num(LIKE); lo = Math.max(0, p - Math.max(2500, p * .25)); hi = p + Math.max(2500, p * .25); }
+  var mid = LIKE ? num(LIKE) : hi >= 1e9 ? lo * 1.2 : (lo + (hi || lo * 2)) / 2, lb = LIKE ? String(LIKE.brand).toLowerCase() : '';
+  return ALL.filter(function (o) { var n = num(o); return n && o.front && (!LIKE || o.code !== LIKE.code) && (!lo || n >= lo) && (!hi || n <= hi) && brandOk(o) && useOk(o); })
+    .sort(function (a, b) {
+      if (USE === 'cheap') return num(a) - num(b);
+      var sb = lb ? (String(b.brand).toLowerCase() === lb) - (String(a.brand).toLowerCase() === lb) : 0;
+      return sb || (noIssue(b) - noIssue(a)) * (USE === 'noissue' ? 1 : 0) || Math.abs(num(a) - mid) - Math.abs(num(b) - mid);
+    });
+}
+function chips(id, list, cur, set) {
+  $(id).innerHTML = list.map(function (x, i) { return '<button class="chip' + (cur(x) ? ' on' : '') + '" data-i="' + i + '">' + esc(x[0]) + '</button>'; }).join('');
+  [].forEach.call($(id).children, function (b) { b.onclick = function () { set(list[b.dataset.i]); drawAll(true); }; });
+}
+function drawChips() {
+  chips('bud', BUDS, function (x) { return BUD === x; }, function (x) { BUD = BUD === x ? null : x; $('bmin').value = ''; $('bmax').value = ''; });
+  chips('brand', BRANDS, function (x) { return BRAND === x[1]; }, function (x) { BRAND = x[1]; });
+  chips('use', USES, function (x) { return USE === x[1]; }, function (x) { USE = x[1]; });
+}
+function drawAll(repick) {
+  drawChips(); var l = ranked().slice(0, 24);
+  if (repick) PICK = l.slice(0, 3);
+  PICK = PICK.filter(function (o) { return ALL.indexOf(o) >= 0; });
+  $('rhd').textContent = l.length ? 'Best matches · ' + l.length + (l.length === 24 ? '+' : '') + ' phone' + (l.length === 1 ? '' : 's') : 'Best matches';
+  $('res').innerHTML = l.length ? l.map(function (o) {
+    var k = PICK.indexOf(o);
+    return '<div class="it' + (k >= 0 ? ' on' : '') + '" data-c="' + esc(o.code) + '"><span class="ck">' + (k >= 0 ? k + 1 : '+') + '</span><img loading="lazy" src="img/t/' + esc(o.code) + '-F.jpg" alt="">' +
+      '<div class="tx"><div class="pr">' + peso(num(o)) + '</div><div class="md">' + esc(title(o)) + '</div><div class="sp">' + esc(specs(o)) + '</div><div class="cd">' + esc(o.code) + ' · ' + esc(cond1(o)) + '</div></div></div>';
+  }).join('') : '<div class="empty">Walang pasok sa ngayon. Try a wider budget or "Any" brand — or message us and we\'ll tell you when one arrives. 💪</div>';
+  [].forEach.call($('res').querySelectorAll('.it'), function (d) {
+    d.onclick = function () { var o = ALL.find(function (x) { return x.code === d.dataset.c; }), k = PICK.indexOf(o);
+      if (k >= 0) PICK.splice(k, 1); else { if (PICK.length >= 3) PICK.pop(); PICK.push(o); } drawAll(false); };
+  });
+  out();
+}
+/* ── the picture: 1080 × 1350, 3 rows ── */
+function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function fit(c, t, w) { t = String(t); if (c.measureText(t).width <= w) return t; while (t.length > 1 && c.measureText(t + '…').width > w) t = t.slice(0, -1); return t + '…'; }
+function budLabel() { var lo = nOf($('bmin').value), hi = nOf($('bmax').value); if (lo || hi) return (lo ? peso(lo) : '') + (lo && hi ? ' – ' : hi ? 'up to ' : '+') + (hi ? peso(hi) : ''); if (BUD) return BUD[0]; if (LIKE) return 'like ' + LIKE.code; return 'para sa\'yo'; }
+var DRAWN = 0;
+function out() {
+  $('outBox').hidden = !PICK.length; if (!PICK.length) return;
+  var my = ++DRAWN, cv = $('cv'), c = cv.getContext('2d'), W = 1080, H = 1350;
+  Promise.all([kpFontsReady(), document.fonts.load('800 40px Onest').catch(function () {})].concat(PICK.map(function (o) { return kpLoadImg('img/f/' + o.code + '-F.jpg').catch(function () { return null; }); }))).then(function (im) {
+    if (my !== DRAWN) return; im = [im[0]].concat(im.slice(2));
+    c.fillStyle = '#F5F2EC'; c.fillRect(0, 0, W, H);
+    c.fillStyle = '#0B3D2E'; c.fillRect(0, 0, W, 190);
+    c.fillStyle = '#B9F227'; c.font = '800 34px Onest'; c.fillText('KITANG AYA PHONESHOP', 56, 72);
+    c.fillStyle = '#fff'; c.font = '800 58px Onest'; c.fillText(fit(c, 'Top picks ' + budLabel(), W - 112), 56, 145);
+    var y0 = 214, rh = 310;
+    PICK.forEach(function (o, i) {
+      var y = y0 + i * (rh + 18), img = im[i + 1];
+      c.save(); rr(c, 40, y, W - 80, rh, 28); c.fillStyle = '#fff'; c.shadowColor = 'rgba(0,0,0,.08)'; c.shadowBlur = 18; c.fill(); c.restore();
+      c.save(); rr(c, 60, y + 20, 270, 270, 20); c.clip(); c.fillStyle = '#E9E3D9'; c.fillRect(60, y + 20, 270, 270);
+      if (img) { var s = Math.max(270 / img.width, 270 / img.height); c.drawImage(img, 60 + (270 - img.width * s) / 2, y + 20 + (270 - img.height * s) / 2, img.width * s, img.height * s); }
+      c.restore();
+      c.fillStyle = '#B9F227'; rr(c, 72, y + 32, 52, 52, 26); c.fill(); c.fillStyle = '#0B3D2E'; c.font = '800 30px Onest'; c.textAlign = 'center'; c.fillText(String(i + 1), 98, y + 69); c.textAlign = 'left';
+      var x = 362, w = W - 80 - (x - 40) - 30;
+      c.fillStyle = '#0B3D2E'; c.font = '700 30px "Courier Prime"'; c.fillText(o.code, x, y + 58);
+      c.fillStyle = '#14201A'; c.font = '800 44px Onest'; c.fillText(fit(c, title(o), w), x, y + 110);
+      c.fillStyle = '#5E6862'; c.font = '500 30px Onest'; c.fillText(fit(c, specs(o), w), x, y + 150);
+      c.fillStyle = '#0B3D2E'; c.font = '800 56px Onest'; c.fillText(peso(num(o)), x, y + 218);
+      c.fillStyle = noIssue(o) ? '#1E7B45' : '#8A5A00'; c.font = '600 26px Onest'; c.fillText(fit(c, (noIssue(o) ? '✓ ' : '• ') + cond1(o), w), x, y + 266);
+    });
+    c.fillStyle = '#0B3D2E'; c.fillRect(0, H - 120, W, 120);
+    c.fillStyle = '#B9F227'; c.font = '800 36px Onest'; c.fillText('Reply the CODE para sa\'yo na 💪', 56, H - 68);
+    c.fillStyle = '#fff'; c.font = '500 26px Onest'; c.fillText('1 unit each · paunahan lang · real photos', 56, H - 30);
+  });
+  var t = 'Eto ang top picks namin ' + budLabel() + ' 🔥 (1 unit each, paunahan!)\n\n' + PICK.map(function (o, i) {
+    return (i + 1) + '️⃣ ' + o.code + ' · ' + title(o) + (specs(o) ? ' · ' + specs(o) : '') + '\n   ' + peso(num(o)) + ' · ' + cond1(o);
+  }).join('\n\n') + '\n\nReply mo lang ang CODE + DP screenshot para sa\'yo na. 💪\nGusto mo muna ng video? Reply VIDEO + code.';
+  $('txt').value = t;
+  var mt = 'Hi Kitang Aya! Interested ako sa: ' + PICK.map(function (o) { return o.code; }).join(', ');
+  $('msgr').hidden = !C.MESSENGER; if (C.MESSENGER) $('msgr').href = C.MESSENGER + (C.MESSENGER.indexOf('?') < 0 ? '?' : '&') + 'text=' + encodeURIComponent(mt);
+}
+function blob() { return new Promise(function (ok) { $('cv').toBlob(ok, 'image/png'); }); }
+$('copyTxt').onclick = function () { var t = $('txt'); t.select(); try { navigator.clipboard.writeText(t.value).then(function () { toast('Message copied'); }, function () { document.execCommand('copy'); toast('Message copied'); }); } catch (e) { document.execCommand('copy'); toast('Message copied'); } };
+$('copyImg').onclick = function () { blob().then(function (b) { try { return navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]).then(function () { toast('Picture copied · paste it in the chat'); }); } catch (e) { toast('This browser cannot copy pictures · use Save picture'); } }).catch(function () { toast('This browser cannot copy pictures · use Save picture'); }); };
+$('dlImg').onclick = function () { blob().then(function (b) { var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'kitang-aya-picks.png'; document.body.appendChild(a); a.click(); a.remove(); }); };
+$('shareImg').onclick = function () { blob().then(function (b) { var f = new File([b], 'kitang-aya-picks.png', { type: 'image/png' });
+  if (navigator.canShare && navigator.canShare({ files: [f] })) return navigator.share({ files: [f], text: $('txt').value }).catch(function () {});
+  $('dlImg').onclick(); toast('Picture saved · send it with the copied message'); try { navigator.clipboard.writeText($('txt').value); } catch (e) {} }); };
+$('likeGo').onclick = function () { var k = $('like').value.trim().toUpperCase(); LIKE = ALL.find(function (o) { return o.code === k; }) || null;
+  $('likeMsg').textContent = !k ? '' : LIKE ? 'Closest to ' + LIKE.code + ' (' + peso(num(LIKE)) + ')' : k + ' is not on the list anymore · pick a budget instead';
+  if (LIKE) { BUD = null; $('bmin').value = ''; $('bmax').value = ''; } drawAll(true); };
+$('like').onkeydown = function (e) { if (e.key === 'Enter') $('likeGo').onclick(); };
+['bmin', 'bmax'].forEach(function (i) { $(i).oninput = function () { BUD = null; drawAll(true); }; });
+fetch('data/catalog.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) {
+  ALL = d.items || []; var q = new URLSearchParams(location.search);
+  if (q.get('like')) { $('like').value = q.get('like'); $('likeGo').onclick(); } else drawAll(true);
+  var u = (C.ORDER || {}).URL; if (!u) return;   // phones sold in the last minutes (Shop Circle › _SOLD NOW) drop out
+  fetch(u, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ t: 'sold', codes: ALL.map(function (o) { return o.code; }) }) })
+    .then(function (r) { return r.json(); }).then(function (j) { var s = (j && j.ok && j.sold) || []; if (!s.length) return; ALL = ALL.filter(function (o) { return s.indexOf(o.code) < 0; }); drawAll(false); }).catch(function () {});
+}).catch(function () { $('res').innerHTML = '<div class="empty">Could not load the phones. Please refresh.</div>'; });

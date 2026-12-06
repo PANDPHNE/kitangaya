@@ -1,0 +1,62 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pick for me · Kitang Aya Phoneshop</title>
+<meta name="description" content="Tell us your budget and what you need. We show the 3 best phones for you right now.">
+<meta name="theme-color" content="#0B3D2E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&family=Courier+Prime&display=swap" rel="stylesheet">
+<style>
+:root{--g:#0B3D2E;--lime:#B9F227;--bg:#F5F2EC;--ink:#14201A;--mut:#5E6862;--line:#E6E0D6;--sh:0 1px 2px rgba(16,24,20,.06),0 4px 14px rgba(16,24,20,.06)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:Onest,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45;-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit}[hidden]{display:none!important}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+header{background:var(--g);color:#fff;padding:16px 0 18px}
+header a{color:var(--lime);font-weight:700;text-decoration:none;font-size:.9rem}
+header h1{margin:6px 0 2px;font-size:1.45rem;letter-spacing:-.01em}header h1 em{font-style:normal;color:var(--lime)}
+header p{margin:0;opacity:.85;font-size:.92rem}
+.step{background:#fff;border-radius:16px;box-shadow:var(--sh);padding:14px 14px 12px;margin-top:14px}
+.step h2{margin:0 0 8px;font-size:1rem}.step h2 small{color:var(--mut);font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--line);background:#fff;border-radius:99px;padding:0 14px;min-height:42px;font-weight:700;cursor:pointer}
+.chip.on{border-color:var(--g);background:#EEF6E0}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.row input{border:2px solid var(--line);border-radius:12px;height:44px;padding:0 12px;width:140px;background:#fff}
+.row input:focus{outline:0;border-color:var(--g)}
+.res{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:10px}
+.it{background:#fff;border:2px solid transparent;border-radius:16px;box-shadow:var(--sh);overflow:hidden;cursor:pointer;position:relative}
+.it.on{border-color:var(--g)}
+.it img{width:100%;aspect-ratio:1/1;object-fit:cover;background:#E9E3D9;display:block}
+.it .tx{padding:8px 10px 10px}.it .pr{font-weight:800;font-size:1.1rem}.it .md{font-weight:700}.it .sp{color:var(--mut);font-size:.85rem}
+.it .cd{font-family:'Courier Prime',monospace;font-size:.85rem;color:var(--g)}
+.it .ck{position:absolute;top:8px;left:8px;width:34px;height:34px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--g)}
+.it.on .ck{background:var(--lime)}
+.note{color:var(--mut);font-size:.88rem;margin-top:8px}
+.out{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:10px}
+@media(max-width:720px){.out{grid-template-columns:1fr}}
+.out canvas{width:100%;height:auto;border-radius:12px;box-shadow:var(--sh);background:#fff}
+.out textarea{width:100%;min-height:300px;border:2px solid var(--line);border-radius:12px;padding:10px;background:#fff;font-size:.92rem;resize:vertical}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.btn{border:0;border-radius:12px;min-height:46px;padding:0 16px;font-weight:800;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.btn.p{background:var(--g);color:var(--lime)}.btn.o{background:#fff;border:2px solid var(--g);color:var(--g)}.btn.l{background:#0866FF;color:#fff}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;z-index:99}
+.empty{background:#fff;border-radius:16px;padding:18px;text-align:center;color:var(--mut);box-shadow:var(--sh)}
+</style></head><body>
+<header><div class="wrap"><a href="./">← All phones</a><h1>Pick for me: <em>3 best phones</em> for your budget</h1><p>Choose a budget and what you need. We show the best 3 available right now (one unit each, paunahan lang).</p></div></header>
+<main class="wrap">
+ <div class="step"><h2>1 · Budget</h2><div class="chips" id="bud"></div>
+  <div class="row"><span>or type:</span><input id="bmin" inputmode="numeric" placeholder="from ₱"><span>to</span><input id="bmax" inputmode="numeric" placeholder="up to ₱"></div></div>
+ <div class="step"><h2>2 · Brand <small>(optional)</small></h2><div class="chips" id="brand"></div></div>
+ <div class="step"><h2>3 · What matters most <small>(optional)</small></h2><div class="chips" id="use"></div></div>
+ <div class="step"><h2>Sold out na ang gusto mo? <small>Type its item code, we find the closest ones</small></h2>
+  <div class="row"><input id="like" placeholder="e.g. KA1234" style="width:180px;text-transform:uppercase"><button class="btn o" id="likeGo">Find similar</button><span class="note" id="likeMsg"></span></div></div>
+ <div class="step"><h2 id="rhd">Best matches</h2><div class="note">Tap a phone to add or remove it (up to 3). The top 3 are picked for you.</div><div class="res" id="res"></div></div>
+ <div class="step" id="outBox" hidden><h2>Your picks · ready to send</h2>
+  <div class="out"><div><canvas id="cv" width="1080" height="1350" aria-label="Picture of the 3 picks"></canvas>
+   <div class="btns"><button class="btn p" id="shareImg">📤 Share picture</button><button class="btn o" id="copyImg">📋 Copy picture</button><button class="btn o" id="dlImg">⬇ Save picture</button></div></div>
+   <div><textarea id="txt" aria-label="Message text"></textarea>
+   <div class="btns"><button class="btn p" id="copyTxt">📋 Copy message</button><a class="btn l" id="msgr" target="_blank" rel="noopener">💬 Send these codes on Messenger</a></div>
+   <div class="note">Staff: paste the picture + message in Meta Business Suite. No links needed — the buyer just replies with the code.</div></div></div></div>
+ <div style="height:40px"></div>
+</main>
+<script src="config.js"></script><script src="kp-common.js"></script><script src="reco.js"></script>
+</body></html>
