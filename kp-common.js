@@ -180,3 +180,53 @@ function kaIh(d) { d = String(d || '').replace(/\D/g, '').slice(0, 15); if (d.le
   return crypto.subtle.digest('SHA-256', new TextEncoder().encode('ka|' + d)).then(function (b) { var h = Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('').slice(0, 16); KA_IH[d] = h; return h; }).catch(function () { return ''; }); }
 var KA_SOLDP = null;
 function kaSoldList() { return KA_SOLDP || (KA_SOLDP = fetch('data/sold.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) { return d.items || []; }).catch(function () { return []; })); }
+
+/* Dec 7 · VALUE SPECS: the specs buyers pay for (chipset · camera · screen · battery), matched by model name.
+   t: F = flagship, FD = foldable flagship, M = mid-range, T = tablet. Chips with two names = depends on the unit's region. */
+var KA_SPEC = (function () {
+  var S = {
+    S7EDGE: ['Exynos 8890', '12MP', '5.5" AMOLED', '3600mAh', 'F'], S8: ['Exynos 8895', '12MP', '5.8" AMOLED', '3000mAh', 'F'], 'S8+': ['Exynos 8895', '12MP', '6.2" AMOLED', '3500mAh', 'F'],
+    NOTE8: ['Exynos 8895', '12MP · 2x zoom', '6.3" AMOLED · S Pen', '3300mAh', 'F'], S9: ['Exynos 9810', '12MP', '5.8" AMOLED', '3000mAh', 'F'], 'S9+': ['Exynos 9810', '12MP · 2x zoom', '6.2" AMOLED', '3500mAh', 'F'],
+    S10: ['Exynos 9820', '12MP triple', '6.1" AMOLED', '3400mAh', 'F'], 'S10+': ['Exynos 9820', '12MP triple', '6.4" AMOLED', '4100mAh', 'F'],
+    S20: ['Snapdragon 865 / Exynos 990', '64MP · 3x zoom', '6.2" 120Hz', '4000mAh', 'F'], 'S20+': ['Snapdragon 865 / Exynos 990', '64MP · 3x zoom', '6.7" 120Hz', '4500mAh', 'F'],
+    S20ULTRA: ['Snapdragon 865 / Exynos 990', '108MP · 100x zoom', '6.9" 120Hz', '5000mAh', 'F'], NOTE20ULTRA: ['Snapdragon 865+ / Exynos 990', '108MP · 50x zoom', '6.9" 120Hz · S Pen', '4500mAh', 'F'],
+    S21: ['Snapdragon 888 / Exynos 2100', '12MP · 64MP tele', '6.2" 120Hz', '4000mAh', 'F'], 'S21+': ['Snapdragon 888 / Exynos 2100', '12MP · 64MP tele', '6.7" 120Hz', '4800mAh', 'F'],
+    S21ULTRA: ['Snapdragon 888 / Exynos 2100', '108MP · 100x zoom', '6.8" 120Hz', '5000mAh', 'F'], S21FE: ['Snapdragon 888 / Exynos 2100', '12MP triple', '6.4" 120Hz', '4500mAh', 'F'],
+    S22: ['Snapdragon 8 Gen 1 / Exynos 2200', '50MP · 3x zoom', '6.1" 120Hz', '3700mAh', 'F'], 'S22+': ['Snapdragon 8 Gen 1 / Exynos 2200', '50MP · 3x zoom', '6.6" 120Hz', '4500mAh', 'F'],
+    S22ULTRA: ['Snapdragon 8 Gen 1 / Exynos 2200', '108MP · 100x zoom', '6.8" 120Hz · S Pen', '5000mAh', 'F'],
+    S23: ['Snapdragon 8 Gen 2', '50MP · 3x zoom', '6.1" 120Hz', '3900mAh', 'F'], 'S23+': ['Snapdragon 8 Gen 2', '50MP · 3x zoom', '6.6" 120Hz', '4700mAh', 'F'],
+    S23ULTRA: ['Snapdragon 8 Gen 2', '200MP · 100x zoom', '6.8" 120Hz · S Pen', '5000mAh', 'F'], S23FE: ['Exynos 2200 / Snapdragon 8 Gen 1', '50MP · 3x zoom', '6.4" 120Hz', '4500mAh', 'F'],
+    S24: ['Exynos 2400 / Snapdragon 8 Gen 3', '50MP · 3x zoom', '6.2" 120Hz', '4000mAh', 'F'], 'S24+': ['Exynos 2400 / Snapdragon 8 Gen 3', '50MP · 3x zoom', '6.7" 120Hz', '4900mAh', 'F'],
+    S24ULTRA: ['Snapdragon 8 Gen 3', '200MP · 100x zoom', '6.8" 120Hz · S Pen', '5000mAh', 'F'], S24FE: ['Exynos 2400e', '50MP · 3x zoom', '6.7" 120Hz', '4700mAh', 'F'],
+    S25: ['Snapdragon 8 Elite', '50MP · 3x zoom', '6.2" 120Hz', '4000mAh', 'F'], 'S25+': ['Snapdragon 8 Elite', '50MP · 3x zoom', '6.7" 120Hz', '4900mAh', 'F'],
+    S25ULTRA: ['Snapdragon 8 Elite', '200MP · 100x zoom', '6.9" 120Hz · S Pen', '5000mAh', 'F'], S25FE: ['Exynos 2400', '50MP · 3x zoom', '6.7" 120Hz', '4900mAh', 'F'],
+    ZFLIP3: ['Snapdragon 888', '12MP dual', '6.7" 120Hz foldable', '3300mAh', 'FD'], ZFLIP4: ['Snapdragon 8+ Gen 1', '12MP dual', '6.7" 120Hz foldable', '3700mAh', 'FD'],
+    ZFLIP5: ['Snapdragon 8 Gen 2', '12MP dual', '6.7" 120Hz · 3.4" cover', '3700mAh', 'FD'], ZFLIP6: ['Snapdragon 8 Gen 3', '50MP dual', '6.7" 120Hz · 3.4" cover', '4000mAh', 'FD'],
+    ZFLIP7: ['Exynos 2500', '50MP dual', '6.9" 120Hz · 4.1" cover', '4300mAh', 'FD'],
+    ZFOLD3: ['Snapdragon 888', '12MP triple', '7.6" 120Hz foldable · S Pen', '4400mAh', 'FD'], ZFOLD4: ['Snapdragon 8+ Gen 1', '50MP · 3x zoom', '7.6" 120Hz foldable', '4400mAh', 'FD'],
+    ZFOLD5: ['Snapdragon 8 Gen 2', '50MP · 3x zoom', '7.6" 120Hz foldable', '4400mAh', 'FD'], ZFOLD6: ['Snapdragon 8 Gen 3', '50MP · 3x zoom', '7.6" 120Hz foldable', '4400mAh', 'FD'],
+    ZFOLD7: ['Snapdragon 8 Elite', '200MP', '8.0" 120Hz foldable', '4400mAh', 'FD'],
+    A06: ['Helio G85', '50MP', '6.7"', '5000mAh', 'M'], A56: ['Exynos 1580', '50MP', '6.7" 120Hz', '5000mAh', 'M'],
+    TABA9: ['Helio G99', '8MP', '8.7"', '5100mAh', 'T'], 'TABA9+': ['Snapdragon 695', '8MP', '11" 90Hz', '7040mAh', 'T'],
+    TABS7: ['Snapdragon 865+', '13MP', '11" 120Hz · S Pen', '8000mAh', 'T'], 'TABS7+': ['Snapdragon 865+', '13MP', '12.4" 120Hz AMOLED · S Pen', '10090mAh', 'T'],
+    TABS9FE: ['Exynos 1380', '8MP', '10.9" 90Hz · S Pen', '8000mAh', 'T'], 'TABS9FE+': ['Exynos 1380', '8MP', '12.4" 90Hz · S Pen', '10090mAh', 'T'],
+    TABS10FE: ['Exynos 1580', '13MP', '10.9" 90Hz · S Pen', '8000mAh', 'T'],
+    IP8PLUS: ['Apple A11 Bionic', '12MP dual', '5.5" Retina', '', 'F'], IPX: ['Apple A11 Bionic', '12MP dual', '5.8" OLED', '', 'F'], IPXR: ['Apple A12 Bionic', '12MP', '6.1" Liquid Retina', '', 'F'],
+    IP11: ['Apple A13 Bionic', '12MP dual', '6.1" Liquid Retina', '', 'F'], IP11PRO: ['Apple A13 Bionic', '12MP triple', '5.8" OLED', '', 'F'], IP11PROMAX: ['Apple A13 Bionic', '12MP triple', '6.5" OLED', '', 'F'],
+    IP12: ['Apple A14 Bionic', '12MP dual', '6.1" OLED', '', 'F'], IP12PRO: ['Apple A14 Bionic', '12MP triple · LiDAR', '6.1" OLED', '', 'F'], IP12PROMAX: ['Apple A14 Bionic', '12MP triple · LiDAR', '6.7" OLED', '', 'F'],
+    IP13: ['Apple A15 Bionic', '12MP dual', '6.1" OLED', '', 'F'], IP13PRO: ['Apple A15 Bionic', '12MP triple · 3x zoom', '6.1" 120Hz OLED', '', 'F'], IP13PROMAX: ['Apple A15 Bionic', '12MP triple · 3x zoom', '6.7" 120Hz OLED', '', 'F'],
+    IP14: ['Apple A15 Bionic', '12MP dual', '6.1" OLED', '', 'F'], IP14PRO: ['Apple A16 Bionic', '48MP · 3x zoom', '6.1" 120Hz · Dynamic Island', '', 'F'], IP14PROMAX: ['Apple A16 Bionic', '48MP · 3x zoom', '6.7" 120Hz · Dynamic Island', '', 'F'],
+    PURA70ULTRA: ['Kirin 9010', '50MP 1-inch', '6.8" 120Hz', '5200mAh', 'F'], PURA70PRO: ['Kirin 9010', '50MP', '6.8" 120Hz', '5050mAh', 'F'], PURA80ULTRA: ['Kirin 9020', '50MP 1-inch', '6.8" 120Hz', '5170mAh', 'F'],
+    MATE50PRO: ['Snapdragon 8+ Gen 1', '50MP', '6.74" 120Hz', '4700mAh', 'F'],
+    FINDN3FLIP: ['Dimensity 9200', '50MP Hasselblad', '6.8" 120Hz foldable', '4300mAh', 'FD'], FINDN3: ['Snapdragon 8 Gen 2', '48MP Hasselblad', '7.82" 120Hz foldable', '4805mAh', 'FD'],
+    V40: ['Snapdragon 7 Gen 3', '50MP ZEISS', '6.78" 120Hz', '5500mAh', 'M']
+  };
+  function key(o) {
+    var b = String(o.brand || '').toUpperCase(), u = String(o.unit || '').toUpperCase(), ip = /IPHONE|APPLE/.test(b + ' ' + u);
+    u = u.replace(/\b(SAMSUNG|GALAXY|APPLE|IPHONE|HUAWEI|OPPO|VIVO|5G|4G|LTE)\b/g, ' ').replace(/UTRA/g, 'ULTRA').replace(/PLUS\b/g, ip ? 'PLUS' : '+').replace(/[^A-Z0-9+]/g, '');
+    return (ip ? 'IP' : '') + u;
+  }
+  function get(o) { var s = S[key(o)]; return s ? { chip: s[0], cam: s[1], scr: s[2], bat: s[3], t: s[4] } : null; }
+  return { get: get, key: key };
+})();
+function kpSpec(o) { return KA_SPEC.get(o); }

@@ -4,7 +4,7 @@ import fs from 'node:fs/promises'; import path from 'node:path'; import sharp fr
 const ID = process.env.CATALOG_ID; if (!ID) throw new Error('CATALOG_ID is not set');
 const dl = id => `https://drive.usercontent.google.com/download?id=${id}&export=download&confirm=t`;
 const exists = p => fs.access(p).then(() => true, () => false);
-async function get(id) { for (let k = 0; k < 3; k++) { const r = await fetch(dl(id)); if (r.ok) { const b = Buffer.from(await r.arrayBuffer()); if (b[0] === 0xff || b[0] === 0x7b) return b; } await new Promise(s => setTimeout(s, 1500 * (k + 1))); } throw new Error('download failed ' + id); }
+async function get(id) { for (let k = 0; k < 3; k++) { const r = await fetch(dl(id)); if (r.ok) { const b = Buffer.from(await r.arrayBuffer()); if (b[0] === 0xff || b[0] === 0x7b || b[0] === 0x89) return b; } await new Promise(s => setTimeout(s, 1500 * (k + 1))); } throw new Error('download failed ' + id); }
 const cat = JSON.parse((await get(ID)).toString('utf8'));
 if (!Array.isArray(cat.items)) throw new Error('catalog.json has no items');
 await fs.rm('dist', { recursive: true, force: true });
@@ -16,6 +16,14 @@ const V = Date.now().toString(36); let html = await fs.readFile('dist/index.html
 for (const f of ['app.js', 'kp-common.js', 'config.js', 'order.js']) html = html.replace(`src="${f}"`, `src="${f}?v=${V}"`);
 await fs.writeFile('dist/index.html', html);
 let rh = await fs.readFile('dist/reco.html', 'utf8'); for (const f of ['reco.js', 'kp-common.js', 'config.js']) rh = rh.replace(`src="${f}"`, `src="${f}?v=${V}"`); await fs.writeFile('dist/reco.html', rh);
+// Dec 7 · banners from the FB Page (banners.json: Drive ids) → img/b/<k>.jpg (1600 wide) + <k>-s.jpg (800 wide); a failed one is skipped
+try { const BN = JSON.parse(await fs.readFile('banners.json', 'utf8')).items || []; await fs.mkdir('dist/img/b', { recursive: true }); const okB = [];
+  for (const x of BN) { try { const c = `cache/b-${x.id}.jpg`, cs = `cache/b-${x.id}-s.jpg`; if (!(await exists(c)) || !(await exists(cs))) { const src = await get(x.id);
+      await sharp(src).rotate().resize(1600, 1600, { fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 82, mozjpeg: true }).toFile(c);
+      await sharp(src).rotate().resize(800, 800, { fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 76, mozjpeg: true }).toFile(cs); }
+    await fs.copyFile(c, `dist/img/b/${x.k}.jpg`); await fs.copyFile(cs, `dist/img/b/${x.k}-s.jpg`); const m = await sharp(c).metadata(); okB.push({ k: x.k, w: m.width, h: m.height }); } catch (e) { console.warn('banner ' + x.k + ' skipped: ' + e.message); } }
+  await fs.writeFile('dist/data/banners.json', JSON.stringify({ items: okB })); console.log('banners: ' + okB.length);
+} catch (e) { console.warn('banners skipped: ' + e.message); await fs.writeFile('dist/data/banners.json', '{"items":[]}'); }
 let ok = 0, fail = 0;
 const jobs = []; for (const o of cat.items) if (o.front && o.back) jobs.push([o, 'F', o.front], [o, 'B', o.back]);
 async function one([o, k, id]) {

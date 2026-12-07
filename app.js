@@ -39,20 +39,40 @@ function condBox(o){var rows=condRows(o),f=rows.filter(function(r){return r.k===
   else calm='<div class="calm info"><b class="ch1">We list everything. No surprises.</b>Kaya ganito kababa ang presyo — pero mamaw pa rin sa specs. Gusto mo ng patunay? <b>I-message mo kami, ipapakita namin sa video.</b> 💪</div>';
   return '<div class="box"><h3>Honest condition check </h3><ul class="cl">'+rows.map(function(r){return '<li><span class="k '+r.k+'">'+(r.k==='c'?'COSMETIC':r.k==='f'?'HEADS-UP':'✓ OK')+'</span><span>'+esc(r.t)+'</span></li>'}).join('')+'</ul>'+calm+'</div>'}
 /* ── quick picks (how shoppers think) ── */
-var QUICK=[
- {k:'low',i:'',t:'Lowest prices',s:'Cheapest first',f:function(){return true},sort:'lo'},
- {k:'u5',i:'',t:'Under ₱5,000',f:function(o){return num(o)&&num(o)<5000},sort:'lo'},
- {k:'5to10',i:'',t:'₱5k – 10k',f:function(o){return num(o)>=5000&&num(o)<=10000},sort:'lo'},
- {k:'10to20',i:'',t:'₱10k – 20k',f:function(o){return num(o)>10000&&num(o)<=20000},sort:'lo'},
- {k:'20up',i:'',t:'₱20k and up',s:'Flagships',f:function(o){return num(o)>20000},sort:'lo'},
- {k:'samsung',i:'',t:'Samsung',f:function(o){return /samsung/i.test(o.brand+' '+o.unit)&&!tag(o,'TABLET')}},
- {k:'iphone',i:'',t:'iPhone',f:function(o){return tag(o,'IPHONE')||/iphone|apple/i.test(o.brand+' '+o.unit)}},
- {k:'tablet',i:'',t:'Tablets',f:function(o){return tag(o,'TABLET')}},
- {k:'gaming',i:'',t:'Best for gaming',f:function(o){return tag(o,'GAMING')}},
- {k:'camera',i:'',t:'Best for camera',f:function(o){return tag(o,'CAMERA')}},
- {k:'noissue',i:'',t:'No issue units',s:'Clean condition',f:function(o){return noIssue(o)}},
- {k:'save',i:'🔥',t:'Biggest savings',s:'vs market price',f:function(o){return !!save(o)},sort:'save'},
- {k:'mamaw',i:'',t:'Mamaw sa specs',s:'Lower price',f:function(o){return !noIssue(o)}}];
+var QUICK=[   /* Dec 7 · g:'c' = category tile (with icon), g:'b' = budget chip */
+ {k:'new',g:'c',ic:'spark',t:'New arrivals',f:function(){return true},sort:'new'},
+ {k:'flag',g:'c',ic:'bolt',t:'Flagships',s:'Top specs',f:function(o){var s=sp(o);return !!s&&s.t==='F'}},
+ {k:'fold',g:'c',ic:'tab',t:'Foldables',f:function(o){var s=sp(o);return !!s&&s.t==='FD'}},
+ {k:'cam200',g:'c',ic:'cam',t:'108–200MP camera',f:function(o){var s=sp(o);return !!s&&/^(108|200)MP/.test(s.cam)}},
+ {k:'spen',g:'c',ic:'spark',t:'With S Pen',f:function(o){var s=sp(o);return !!s&&/S Pen/.test(s.scr)}},
+ {k:'iphone',g:'c',ic:'phone',t:'iPhone',f:function(o){return tag(o,'IPHONE')||/iphone|apple/i.test(o.brand+' '+o.unit)}},
+ {k:'samsung',g:'c',ic:'phone',t:'Samsung',f:function(o){return /samsung/i.test(o.brand+' '+o.unit)&&!tag(o,'TABLET')}},
+ {k:'xiaomi',g:'c',ic:'phone',t:'Xiaomi · Poco',f:function(o){return /xiaomi|poco|redmi/i.test(o.brand+' '+o.unit)&&!tag(o,'TABLET')}},
+ {k:'tablet',g:'c',ic:'tab',t:'Tablets',f:function(o){return tag(o,'TABLET')}},
+ {k:'gaming',g:'c',ic:'game',t:'Gaming',f:function(o){return tag(o,'GAMING')}},
+ {k:'camera',g:'c',ic:'cam',t:'Camera',f:function(o){return tag(o,'CAMERA')}},
+ {k:'noissue',g:'c',ic:'shield',t:'No issue',s:'Clean condition',f:function(o){return noIssue(o)}},
+ {k:'save',g:'c',ic:'tag',t:'Big savings',s:'vs market price',f:function(o){return !!save(o)},sort:'save'},
+ {k:'mamaw',g:'c',ic:'bolt',t:'Mamaw sa specs',s:'Lower price',f:function(o){return !noIssue(o)}},
+ {k:'u5',g:'b',t:'Under ₱5k',f:function(o){return num(o)&&num(o)<5000},sort:'lo'},
+ {k:'5to10',g:'b',t:'₱5k – 10k',f:function(o){return num(o)>=5000&&num(o)<=10000},sort:'lo'},
+ {k:'10to20',g:'b',t:'₱10k – 20k',f:function(o){return num(o)>10000&&num(o)<=20000},sort:'lo'},
+ {k:'20up',g:'b',t:'₱20k+ flagships',f:function(o){return num(o)>20000},sort:'lo'},
+ {k:'low',g:'b',t:'Lowest prices',f:function(){return true},sort:'lo'}];
+var ICO={spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',phone:'<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/>',tab:'<rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M10.5 17.5h3"/>',
+ game:'<path d="M7 9h10a4 4 0 014 4v1.5a2.5 2.5 0 01-4.3 1.7L15 14.5H9l-1.7 1.7A2.5 2.5 0 013 14.5V13a4 4 0 014-4z"/><path d="M8 11.5v3M6.5 13h3"/><circle cx="16" cy="12.5" r=".8"/>',cam:'<path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+ tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8" r="1.5"/>',bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>'};
+function svgi(k){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICO[k]||'')+'</svg>'}
+/* Dec 7 · VALUE SPECS on every card: chipset · camera · screen (kp-common KA_SPEC) */
+function sp(o){return window.kpSpec?kpSpec(o):null}
+function chipS(c){return String(c||'').replace(/Snapdragon /g,'SD ').replace(/Apple | Bionic/g,'').split(' / ')[0]}
+var SI={chip:'<path d="M8 3v3M16 3v3M8 18v3M16 18v3M3 8h3M3 16h3M18 8h3M18 16h3"/><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/>',cam:'<path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',scr:'<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/>',bat:'<rect x="3" y="7" width="16" height="10" rx="2"/><path d="M21 10.5v3"/><path d="M6 10v4M9 10v4"/>',sto:'<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/>'};
+function si(k){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+SI[k]+'</svg>'}
+function tierB(o){var s=sp(o);if(!s)return '';return s.t==='FD'?'<span class="tb fd">FOLDABLE FLAGSHIP</span>':s.t==='F'?'<span class="tb">FLAGSHIP</span>':''}
+function vsLine(o){var s=sp(o);if(!s)return '';return '<div class="vs"><span>'+si('chip')+esc(chipS(s.chip))+'</span><span>'+si('cam')+esc(s.cam.split(' · ')[0])+'</span>'+(/120Hz/.test(s.scr)?'<span class="hz">120Hz</span>':'')+'</div>'}
+function specBox(o){var s=sp(o);var rows=[];if(s){rows.push(['chip','Chipset',s.chip]);rows.push(['cam','Camera',s.cam]);rows.push(['scr','Display',s.scr]);if(s.bat)rows.push(['bat','Battery',s.bat])}if(o.storage)rows.push(['sto','Storage',o.storage]);if(!rows.length)return '';
+  return '<div class="box vbox"><h3>'+(s&&s.t!=='M'&&s.t!=='T'?'Flagship specs, ':'Specs, ')+'<em>sulit na presyo</em></h3><div class="vgrid">'+rows.map(function(r){return '<div class="vc"><i>'+si(r[0])+'</i><small>'+r[1]+'</small><b>'+esc(r[2])+'</b></div>'}).join('')+'</div>'+(s&&/ \/ /.test(s.chip)?'<p class="ps" style="margin:8px 0 0">Chipset depends on the unit\'s region version. Ask us for the exact one.</p>':'')+'</div>'}
+function goQ(k){QSEL=k;var Q=Qsel();$('so').value=Q&&Q.sort?Q.sort:'best';quick();draw();var r=$('rh');if(r){r.scrollIntoView({block:'start',behavior:'smooth'});setTimeout(function(){window.scrollBy(0,-90)},350)}}
 function Qsel(){return QUICK.find(function(x){return x.k===QSEL})}
 /* ── list page ── */
 var IO=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;IO.unobserve(e.target);var cv=e.target,o=ALL[cv.dataset.i];
@@ -97,7 +117,7 @@ function fcount(){var f=fval(),n=[f.lo||f.hi,f.br,f.st,f.cd,f.use].filter(Boolea
 function card(o,i){return '<article class="it" data-i="'+i+'" tabindex="0" role="button" aria-label="'+esc(model(o)+' '+(o.storage||'')+', '+(num(o)?peso(num(o)):'price on request')+', code '+o.code)+'">'+
   (o.front?'<canvas data-i="'+i+'" width="600" height="600" aria-hidden="true"></canvas>':'<div class="ph" aria-hidden="true"><b>'+esc(o.code)+'</b><span>Photos coming soon</span></div>')+
   '<button class="heart'+(isSaved(o.code)?' on':'')+'" data-s="'+esc(o.code)+'" aria-label="Save '+esc(o.code)+'" aria-pressed="'+isSaved(o.code)+'">'+(isSaved(o.code)?'♥':'♡')+'</button>'+
-  '<div class="tx">'+(save(o)?'<div class="mk">Market '+peso(save(o).m)+' · <b>Save '+peso(save(o).s)+'</b></div>':'')+'<div class="pr">'+priceHtml(o)+'</div><div class="md">'+esc(nice(model(o)))+'</div><div class="spx">'+esc(specs(o))+'</div><div class="chips">'+
+  tierB(o)+'<div class="tx">'+(save(o)?'<div class="mk">Market '+peso(save(o).m)+' · <b>Save '+peso(save(o).s)+'</b></div>':'')+'<div class="pr">'+priceHtml(o)+'</div><div class="md">'+esc(nice(model(o)))+'</div><div class="spx">'+esc(specs(o))+'</div>'+vsLine(o)+'<div class="chips">'+
   (noIssue(o)?'<span class="ch">No issue</span>':'<span class="ch w">See condition</span>')+(tag(o,'GAMING')?'<span class="ch">Gaming</span>':'')+(tag(o,'CAMERA')?'<span class="ch">Camera</span>':'')+
   '</div><div class="view"><span>View phone</span></div></div></article>'}
 function wire(root){[].forEach.call(root.querySelectorAll('canvas[data-i]'),function(c){IO.observe(c)});
@@ -111,8 +131,8 @@ var LOOKN='';function lookNone(code,QP){var key=code+'|'+(QP.imei||'');LOOKN=key
     var lab=code||('IMEI '+QP.imei);if(!code&&!o&&!ALL.some(function(x){return x.ih})){box.innerHTML='<div class="nsold"><b>IMEI search is updating.</b><p>Please search by item code for now, or message us.</p></div>';return}
     box.innerHTML=o?'<div class="nsold"><span class="nsb">SOLD</span><b>'+esc(o.code)+'</b> · '+esc(nice(model(o)))+(o.storage?' '+esc(o.storage):'')+'<p>This unit is already sold. We can find you similar phones that are still available.</p><a class="btn p" href="reco.html?like='+encodeURIComponent(o.code)+'">Pick similar phones →</a></div>'
       :'<div class="nsold"><span class="nsb no">NOT FOUND</span><b>'+esc(lab)+'</b><p>This is not in our records. Please check the '+(code?'item code':'IMEI')+' and try again.</p><a class="btn o" href="reco.html">Pick a phone for me →</a></div>'})}
-function draw(keep){var l=list(),Q=Qsel(),q=$('q').value.trim();if(!keep)SHOWN=PAGE;
-  var af=[];if(SAVEDONLY)af.push('<button class="af" data-x="saved">♥ Saved <i>✕</i></button>');if(Q)af.push('<button class="af" data-x="q">'+Q.i+' '+esc(Q.t)+' <i>✕</i></button>');if(q)af.push('<button class="af" data-x="s">“'+esc(q)+'” <i>✕</i></button>');if($('fltN')&&fcount())af.push('<button class="af" data-x="f">'+fcount()+' filter'+(fcount()>1?'s':'')+' <i>✕</i></button>');
+function draw(keep){var l=list(),Q=Qsel(),q=$('q').value.trim();if(!keep)SHOWN=PAGE;document.body.classList.toggle('browse',!q&&!Q&&!SAVEDONLY&&!($('fltN')&&fcount()));
+  var af=[];if(SAVEDONLY)af.push('<button class="af" data-x="saved">♥ Saved <i>✕</i></button>');if(Q)af.push('<button class="af" data-x="q">'+esc(Q.t)+' <i>✕</i></button>');if(q)af.push('<button class="af" data-x="s">“'+esc(q)+'” <i>✕</i></button>');if($('fltN')&&fcount())af.push('<button class="af" data-x="f">'+fcount()+' filter'+(fcount()>1?'s':'')+' <i>✕</i></button>');
   $('rh').innerHTML='<span class="n">'+l.length+' phone'+(l.length===1?'':'s')+'</span>'+af.join('')+(af.length>1?'<button class="lnk" data-x="all">Clear all</button>':'');
   [].forEach.call($('rh').querySelectorAll('[data-x]'),function(b){b.onclick=function(){var x=b.dataset.x;if(x==='saved'||x==='all')SAVEDONLY=false;if(x==='q'||x==='all'){QSEL='';$('so').value='best'}if(x==='s'||x==='all')$('q').value='';if(x==='f'||x==='all'){['fmin','fmax','fbr','fst','fcd','fuse'].forEach(function(i){if($(i))$(i).value=''});fcount()}quick();draw()}});
   $('none').hidden=!!l.length;$('none').innerHTML=SAVEDONLY?'No saved phones yet. Tap the ♡ on any phone to keep it here.':'Nothing like that right now.<br><br><button class="btn p" id="nf">Tell us what you need — we\'ll message you</button>';
@@ -120,8 +140,10 @@ function draw(keep){var l=list(),Q=Qsel(),q=$('q').value.trim();if(!keep)SHOWN=P
   if($('nf'))$('nf').onclick=function(){openForm(null,'Looking for a phone (not listed)')};
   $('grid').innerHTML=l.slice(0,SHOWN).map(function(o){return card(o,ALL.indexOf(o))}).join('');wire($('grid'));
   $('more').hidden=l.length<=SHOWN;$('prog').textContent=l.length>SHOWN?'Showing '+SHOWN+' of '+l.length:''}
-function quick(){$('quick').innerHTML=QUICK.map(function(x){var n=ALL.filter(x.f).length;return n?'<button class="q'+(QSEL===x.k?' on':'')+'" data-k="'+x.k+'" aria-pressed="'+(QSEL===x.k)+'"><span class="i" aria-hidden="true">'+x.i+'</span><span>'+esc(x.t)+'<small>'+(x.s?esc(x.s)+' · ':'')+n+' phones</small></span></button>':''}).join('');
-  [].forEach.call($('quick').children,function(b){b.onclick=function(){QSEL=QSEL===b.dataset.k?'':b.dataset.k;var Q=Qsel();$('so').value=Q&&Q.sort?Q.sort:'best';quick();draw();$('rh').scrollIntoView({block:'start'});window.scrollBy(0,-80)}})}
+function quick(){var C2=QUICK.filter(function(x){return x.g==='c'}),B=QUICK.filter(function(x){return x.g==='b'});
+  $('quick').innerHTML='<div class="cats">'+C2.map(function(x){var n=ALL.filter(x.f).length;return n?'<button class="cat'+(QSEL===x.k?' on':'')+'" data-k="'+x.k+'" aria-pressed="'+(QSEL===x.k)+'"><span class="ci">'+svgi(x.ic)+'</span><b>'+esc(x.t)+'</b><small>'+n+'</small></button>':''}).join('')+'</div>'+
+   '<div class="buds"><span class="bl">Budget</span>'+B.map(function(x){var n=ALL.filter(x.f).length;return n?'<button class="bud'+(QSEL===x.k?' on':'')+'" data-k="'+x.k+'" aria-pressed="'+(QSEL===x.k)+'">'+esc(x.t)+' <small>'+n+'</small></button>':''}).join('')+'</div>';
+  [].forEach.call($('quick').querySelectorAll('[data-k]'),function(b){b.onclick=function(){goQ(QSEL===b.dataset.k?'':b.dataset.k)}})}
 /* ── product page ── */
 var PP=null;
 function similar(o){var n=num(o),b=String(o.brand).toUpperCase();return ALL.filter(function(x){return x!==o&&x.front&&num(x)&&Math.abs(num(x)-n)<=Math.max(2500,n*.25)}).sort(function(a,c){return ((String(c.brand).toUpperCase()===b)-(String(a.brand).toUpperCase()===b))||Math.abs(num(a)-n)-Math.abs(num(c)-n)}).slice(0,8)}
@@ -130,7 +152,7 @@ function open(o,noPush){if(!o)return;close(true);var i=ALL.indexOf(o),p=phone(),
   d.innerHTML='<div class="ppbar"><button class="back" data-a="back">← Back</button><span class="sp"></span><button class="ib send" data-a="ksheet" aria-label="Send photos and details">Send</button><button class="ib" data-a="share" aria-label="Share">↗</button><button class="ib'+(isSaved(o.code)?' on':'')+'" data-a="save" aria-label="Save">'+(isSaved(o.code)?'♥':'♡')+'</button></div>'+
    '<div class="ppin"><div class="ppcols"><div class="gal"><div class="gmain" id="gm"></div><div class="gthumbs" id="gt"></div><div class="ghint">Swipe for more photos · tap a photo to zoom</div></div><div>'+
    '<div style="display:flex;gap:6px;flex-wrap:wrap"><span class="badge hot">🔥 1 unit only — paunahan!</span><span class="badge code">'+esc(o.code)+'</span></div>'+
-   '<div class="pt">'+esc(nice(model(o)))+'</div><div class="ps">'+esc(specs(o))+'</div><div class="pbig">'+priceHtml(o)+'</div>'+cmp(o)+
+   '<div class="pt">'+esc(nice(model(o)))+'</div><div class="ps">'+esc(specs(o))+'</div><div class="pbig">'+priceHtml(o)+'</div>'+cmp(o)+specBox(o)+
    '<div class="cta">'+(C.MESSENGER?'<a class="btn l" target="_blank" rel="noopener" data-msg="'+esc(mText(o,'video'))+'" href="'+esc(mUrl(o,'video'))+'">Message us — we\'ll flex it on video 💪</a>':'')+
      (C.MESSENGER?'<a class="btn p" target="_blank" rel="noopener" data-msg="'+esc(mText(o))+'" href="'+esc(mUrl(o))+'">Chat about '+esc(o.code)+' on Messenger</a>':'')+
      (p?'<div class="row"><a class="btn o" href="tel:'+p+'">Call</a><a class="btn o" href="sms:'+p+'?body='+encodeURIComponent(mText(o))+'">Text</a></div>':'')+'</div>'+
@@ -173,7 +195,7 @@ function shareItem(o,s){var txt=o.code+' · '+model(o)+(o.storage?' '+o.storage:
 /* ── Dec 7 · SEND KIT: all photos + price + condition + how to order + checkout link (Messenger / Business Suite) ── */
 function buyLink(o){return location.origin+location.pathname+'#'+o.code+'-BUY'}
 function kitText(o){var c=kpCondLines(o),sp=[o.storage,nice(o.color)].filter(Boolean).join(', ');
-  return o.code+' | '+nice(model(o))+(sp?' '+sp:'')+'\n'+(num(o)?peso(num(o)):'Price on request')+'\n\nCondition:\n'+(c.length?c.map(function(x){return '- '+x}).join('\n'):'- No issue')+'\n\n'+kpSell(o)+
+  return o.code+' | '+nice(model(o))+(sp?' '+sp:'')+'\n'+(num(o)?peso(num(o)):'Price on request')+(window.kpSpec&&kpSpec(o)?'\n\nSpecs: '+chipS(kpSpec(o).chip)+' · '+kpSpec(o).cam+' · '+kpSpec(o).scr:'')+'\n\nCondition:\n'+(c.length?c.map(function(x){return '- '+x}).join('\n'):'- No issue')+'\n\n'+kpSell(o)+
   '\n\nPaano umorder:\n1. Reply lang ng code ('+o.code+') o i-open ang checkout link sa baba.\n2. Mag-send ng downpayment para ma-reserve (GCash, Maya o BDO) at i-send ang screenshot.\n3. Ship within 24-48 hrs via LBC o Lalamove, o pickup sa Batasan Hills.\n\nIsang unit lang po ito, paunahan.\nCheckout: '+buyLink(o)}
 function kitFiles(o,slides){return Promise.all(slides.map(function(s,k){return Promise.resolve(s.src).then(function(u){return fetch(u)}).then(function(r){return r.blob()}).then(function(b){return new File([b],o.code+'-'+(k+1)+'-'+s.l.toLowerCase()+'.jpg',{type:'image/jpeg'})}).catch(function(){return null})})).then(function(f){return f.filter(Boolean)})}
 function kitShare(o,slides){var t=kitText(o);copyTxt(t);kitFiles(o,slides).then(function(f){
@@ -229,13 +251,13 @@ fetch('data/catalog.json',{cache:'no-cache'}).then(function(r){return r.json()})
   var up=d.updated?new Date(d.updated):null,wp=ALL.filter(function(o){return o.front}).length;
   $('sub').innerHTML='<b style="color:#B9F227">'+ALL.length+' phones</b> available now'+(up?' · updated '+up.toLocaleTimeString('en-PH',{hour:'numeric',minute:'2-digit'}):'');
   ['fmin','fmax','fbr','fst','fcd','fuse'].forEach(function(i){var e=$(i);if(e)e[e.tagName==='SELECT'?'onchange':'oninput']=function(){fcount();draw()}});if($('fclr'))$('fclr').onclick=function(){['fmin','fmax','fbr','fst','fcd','fuse'].forEach(function(i){$(i).value=''});fcount();draw()};
-  quick();draw();soldSweep();setInterval(soldSweep,90000);var h=location.hash.slice(1).toUpperCase(),buy=/-BUY$/.test(h);h=h.replace(/-BUY$/,'');if(h){var o=ALL.find(function(x){return x.code===h});if(o){try{history.replaceState(null,'',location.pathname)}catch(e){}open(o);if(buy)setTimeout(function(){var g=PP&&PP.querySelector('.btn.get');if(g)g.click()},400)}}})
+  quick();draw();if(window.KA_HOME)KA_HOME();soldSweep();setInterval(soldSweep,90000);var h=location.hash.slice(1).toUpperCase(),buy=/-BUY$/.test(h);h=h.replace(/-BUY$/,'');if(h){var o=ALL.find(function(x){return x.code===h});if(o){try{history.replaceState(null,'',location.pathname)}catch(e){}open(o);if(buy)setTimeout(function(){var g=PP&&PP.querySelector('.btn.get');if(g)g.click()},400)}}})
  .catch(function(){$('sub').textContent='Could not load the phones. Please refresh the page.'});
 /* Nov 30 · SOLD is immediate: ask the shop which of these phones were just encoded as sold (Shop Circle › _SOLD NOW, ~1 min after the sale) and hide them. */
 var SOLDSET={};
 function soldAsk(codes){var u=(C.ORDER||{}).URL;if(!u||!codes.length)return Promise.resolve([]);return fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({t:'sold',codes:codes})}).then(function(r){return r.json()}).then(function(j){return (j&&j.ok&&j.sold)||[]}).catch(function(){return []})}
 var FULLC={};
-function soldHide(list){if(!list.length)return;list.forEach(function(c){SOLDSET[c]=1;var o=ALL.find(function(x){return x.code===c});if(o)FULLC[c]=o});var before=ALL.length;ALL=ALL.filter(function(o){return !SOLDSET[o.code]});if(ALL.length!==before){var s=$('sub');if(s)s.innerHTML=s.innerHTML.replace(/\d+ phones/,ALL.length+' phones');draw(true)}
+function soldHide(list){if(!list.length)return;list.forEach(function(c){SOLDSET[c]=1;var o=ALL.find(function(x){return x.code===c});if(o)FULLC[c]=o});var before=ALL.length;ALL=ALL.filter(function(o){return !SOLDSET[o.code]});if(ALL.length!==before){if(window.KA_HOME)KA_HOME();var s=$('sub');if(s)s.innerHTML=s.innerHTML.replace(/\d+ phones/,ALL.length+' phones');draw(true)}
  var pp=document.querySelector('.pp:not(.ord)'),k=pp&&pp.getAttribute('data-code');if(k&&SOLDSET[k])soldMark(pp)}
 /* Dec 7 · NAUNAHAN screen: lively but polite, with the 3 closest phones right away (checkout, phone page, checkout links shared to many people) */
 function mine(c){try{return JSON.parse(localStorage.getItem('ka_mine')||'[]').indexOf(c)>=0}catch(e){return false}}
@@ -251,4 +273,100 @@ function soldMark(pp){if(!pp||pp.querySelector('.ogone'))return;var k=pp.getAttr
 function soldSweep(){soldAsk(ALL.map(function(o){return o.code})).then(soldHide)}
 window.KA_SOLD={ask:soldAsk,set:SOLDSET,mark:soldMark,hide:soldHide};
 window.KA_APP={nice:nice,num:num,model:model,phone:phone,condRows:condRows,copyTxt:copyTxt,mUrl:mUrl,toast:toast,specs:specs,save:save,soon:soon};
+/* Dec 7 · SHOP FRONT (home): banner carousel + shelves from the live catalog; shown only while browsing */
+(function () {
+  var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, TM = null;
+  function th(o) { return o.front ? 'img/t/' + o.code + '-F.jpg' : ''; }
+  function withPh(l) { return l.filter(function (o) { return o.front && num(o); }); }
+  function newest(l) { return l.slice().sort(function (a, b) { return kpNumTxt(b.code) - kpNumTxt(a.code); }); }
+  function from(l) { var p = l.map(num).filter(Boolean); return p.length ? Math.min.apply(null, p) : 0; }
+  function Qf(k) { var q = QUICK.find(function (x) { return x.k === k; }); return q ? ALL.filter(q.f) : []; }
+  function goSort(s) { QSEL = ''; $('so').value = s; quick(); draw(); var r = $('rh'); if (r) { r.scrollIntoView({ block: 'start', behavior: 'smooth' }); setTimeout(function () { window.scrollBy(0, -90); }, 350); } }
+
+  var BN = null; fetch('data/banners.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) { BN = {}; (d.items || []).forEach(function (x) { BN[x.k] = x; }); home(); }).catch(function () { BN = {}; });
+  function hasB(k) { return BN && BN[k]; }
+  function banners() {
+    var N = newest(withPh(ALL)), B = [];
+    function add(k, l, t, s, cta, cls, act) { l = withPh(l); if (l.length >= 3) B.push({ k: k, l: l, t: t, s: s, cta: cta, cls: cls, act: act }); }
+    var F2 = ALL.filter(function (o) { var s = sp(o); return s && s.t === 'F' && num(o); }).sort(function (a, b) { return num(a) - num(b); });
+    var C2 = ALL.filter(function (o) { var s = sp(o); return s && /^(108|200)MP/.test(s.cam) && num(o); }).sort(function (a, b) { return num(a) - num(b); });
+    var FD = ALL.filter(function (o) { var s = sp(o); return s && s.t === 'FD' && num(o); }).sort(function (a, b) { return num(a) - num(b); });
+    add('flag', F2, 'Flagship specs. Sulit na presyo. 🔥', F2.length + ' flagships · from ' + peso(from(F2)), 'Shop flagships', 'b0', function () { goQ('flag'); }); if (B.length && hasB('cov4')) B[B.length - 1].bg = 'cov4';
+    if (hasB('cov0')) B.push({ k: 'trust', l: [], t: 'Matibay at kalidad na produkto, ka-Kitang 💪', s: 'BIR registered · 236K followers · 100% recommend', cta: 'Shop now', cls: 'b0', bg: 'cov0', pos: 'right', act: function () { goQ('new'); } });
+    add('c200', C2, '108–200MP camera, from ' + peso(from(C2)) + ' 😱', 'Ultra-level zoom without the ultra price', 'See camera beasts', 'b4', function () { goQ('cam200'); });
+    add('fold', FD, 'Foldables from ' + peso(from(FD)) + ' 💪', FD.length + ' Flip and Fold units ready', 'See foldables', 'b5', function () { goQ('fold'); });
+    var IP = newest(Qf('iphone')); if (hasB('cov3') && IP.length) B.push({ k: 'ip', l: [], t: 'iPhone corner', s: IP.length + ' iPhones · from ' + peso(from(IP)), cta: 'See iPhones', cls: 'b4', bg: 'cov3', act: function () { goQ('iphone'); } });
+    add('new', N, 'Bagong dating 🔥', N.length + ' phones · fresh from checking', 'See new arrivals', 'b1', function () { goQ('new'); });
+    var u10 = ALL.filter(function (o) { return num(o) && num(o) <= 10000; }).sort(function (a, b) { return (noIssue(b) ? 1 : 0) - (noIssue(a) ? 1 : 0) || kpNumTxt(b.code) - kpNumTxt(a.code); });
+    add('u10', u10, 'Sulit picks under ₱10k', u10.length + ' phones · from ' + peso(from(u10)), 'Shop under ₱10k', 'b2', function () { $('fmax').value = '10000'; fcount(); goSort('lo'); });
+    var ni = newest(Qf('noissue')); add('ni', ni, 'No issue, parang bago', ni.length + ' clean units · fully working', 'See no-issue phones', 'b3', function () { goQ('noissue'); });
+    B.push({ k: 'pick', l: withPh(newest(ALL)).slice(3), t: 'Hindi sigurado?', s: 'Tell us your budget, we pick the best ones for you', cta: 'Pick for me', cls: 'b6', href: 'reco.html' });
+    return B;
+  }
+  function slide(b, i) {
+    var p = b.l.slice(0, 3);
+    return '<div class="bs ' + b.cls + (b.bg ? ' ph' : '') + '"' + (b.bg ? ' style="--bg:url(img/b/' + b.bg + '.jpg);--bgs:url(img/b/' + b.bg + '-s.jpg);--bp:' + (b.pos === 'right' ? '78% 30%' : 'center') + '"' : '') + ' role="group" aria-roledescription="slide" aria-label="' + (i + 1) + '"><div class="bt"><small>Kitang Aya Phoneshop</small><h2>' + esc(b.t) + '</h2><p>' + esc(b.s) + '</p>' +
+      (b.href ? '<a class="bcta" href="' + b.href + '">' + esc(b.cta) + ' <span>→</span></a>' : '<button class="bcta" data-b="' + i + '">' + esc(b.cta) + ' <span>→</span></button>') + '</div>' +
+      (b.bg ? '' : '<div class="fan" aria-hidden="true">' + p.map(function (o, k) { return '<figure style="--k:' + k + '"><img src="' + th(o) + '" alt="" loading="' + (i ? 'lazy' : 'eager') + '"><figcaption>' + peso(num(o)) + '</figcaption></figure>'; }).join('') + '</div>') + '</div>';
+  }
+  function mini(o, badge) {
+    var n = num(o), s = save(o);
+    return '<button class="mc" data-c="' + esc(o.code) + '" aria-label="' + esc(nice(model(o)) + ', ' + peso(n)) + '"><span class="mi"><img src="' + th(o) + '" alt="" loading="lazy">' + (badge ? '<i class="bd">' + badge + '</i>' : '') + '</span>' +
+      '<b class="mp">' + peso(n) + '</b>' + (s ? '<s class="ms">' + peso(s.m) + '</s>' : '') + '<span class="mm">' + esc(nice(model(o))) + '</span><span class="mx">' + esc(o.storage || '') + '</span>' + (sp(o) ? '<span class="mv">' + si('chip') + esc(chipS(sp(o).chip)) + '</span><span class="mv">' + si('cam') + esc(sp(o).cam.split(' · ')[0]) + '</span>' : '') +
+      '<span class="mk' + (noIssue(o) ? '' : ' w') + '">' + (noIssue(o) ? 'No issue' : 'See condition') + '</span></button>';
+  }
+  function shelves() {
+    var S = [], N = newest(withPh(ALL)), top = {}; N.slice(0, 12).forEach(function (o) { top[o.code] = 1; });
+    function add(t, sub, l, k, act, badge) { l = withPh(l); if (l.length >= 3) S.push({ t: t, sub: sub, l: l.slice(0, 14), k: k, act: act, badge: badge }); }
+    add('Bagong dating', 'Just checked and posted', N, 'new', function () { goQ('new'); }, function () { return 'NEW'; });
+    add('Flagship, murang presyo', 'Top-tier specs, lowest prices first', ALL.filter(function (o) { var s = sp(o); return s && s.t === 'F'; }).sort(function (a, b) { return num(a) - num(b); }), 'flag', function () { goQ('flag'); }, function (o) { return top[o.code] ? 'NEW' : 'FLAGSHIP'; });
+    add('Foldables', 'Flip and Fold, sulit na', ALL.filter(function (o) { var s = sp(o); return s && s.t === 'FD'; }).sort(function (a, b) { return num(a) - num(b); }), 'fold', function () { goQ('fold'); }, function (o) { return top[o.code] ? 'NEW' : ''; });
+    var v = ALL.filter(function (o) { return num(o) && num(o) <= 10000; }).sort(function (a, b) { return num(a) - num(b); });
+    add('Sulit under ₱10k', 'Lowest prices first', v, 'u10', function () { $('fmax').value = '10000'; fcount(); goSort('lo'); }, function (o) { return top[o.code] ? 'NEW' : ''; });
+    add('No issue · parang bago', 'Fully working, clean units', newest(Qf('noissue')), 'noissue', function () { goQ('noissue'); }, function (o) { return top[o.code] ? 'NEW' : ''; });
+    var sv = Qf('save').sort(function (a, b) { return save(b).s - save(a).s; });
+    add('Biggest savings', 'Compared to market price', sv, 'save', function () { goQ('save'); }, function (o) { return '-' + save(o).p + '%'; });
+    add('Pang-gaming', 'Strong chips, smooth games', newest(Qf('gaming')), 'gaming', function () { goQ('gaming'); }, function (o) { return top[o.code] ? 'NEW' : ''; });
+    return S.slice(0, 4);
+  }
+  function ticker() {
+    var t = $('ticker'); if (!t) return; var D = [];
+    function dl(lab, k, f) { var l = ALL.filter(function (o) { var s = sp(o); return s && num(o) && f(s, o); }); if (l.length) D.push('<button data-k="' + k + '">' + lab + ' <b>from ' + peso(from(l)) + '</b></button>'); }
+    dl('200MP camera', 'cam200', function (s) { return /^200MP/.test(s.cam); });
+    dl('Snapdragon 8 Gen 2', 'flag', function (s) { return /8 Gen 2/.test(s.chip); });
+    dl('Foldable', 'fold', function (s) { return s.t === 'FD'; });
+    dl('S Pen phone', 'spen', function (s) { return /S Pen/.test(s.scr) && s.t !== 'T'; });
+    dl('120Hz flagship', 'flag', function (s) { return /120Hz/.test(s.scr) && s.t === 'F'; });
+    dl('100x Space Zoom', 'cam200', function (s) { return /100x/.test(s.cam); });
+    dl('Snapdragon 8 Elite', 'flag', function (s) { return /8 Elite/.test(s.chip); });
+    if (!D.length) { t.hidden = true; return; }
+    var row = D.join('<i>⚡</i>'); t.hidden = false; t.innerHTML = '<div class="tk"><div class="tkr">' + row + '<i>⚡</i>' + row + '<i>⚡</i></div></div>';
+    t.onclick = function (e) { var b = e.target.closest('[data-k]'); if (b) goQ(b.dataset.k); };
+  }
+  function home() {
+    var h = $('home'); ticker(); if (!h || !ALL.length) return;
+    var B = banners(), S = shelves(), cur = 0;
+    h.innerHTML = '<section class="bnr" aria-roledescription="carousel" aria-label="Featured"><div class="btrack" id="btrack">' + B.map(slide).join('') + '</div><div class="bdots">' + B.map(function (b, i) { return '<button aria-label="Slide ' + (i + 1) + '" data-d="' + i + '"></button>'; }).join('') + '</div></section>' +
+      '';
+    var fbl = ['lay0', 'lay1', 'lay2', 'lay3', 'cov1'].filter(hasB), FB = C.FB_PAGE || 'https://www.facebook.com/mainkitangayaphoneshop';
+    var fbh = fbl.length ? '<section class="shelf fbs"><div class="sh"><div><h2>Fresh from our Facebook</h2><small>236K followers · new units posted every day</small></div><a class="lnk" href="' + FB + '" target="_blank" rel="noopener">Follow us →</a></div><div class="srow">' + fbl.map(function (k) { return '<a class="fbc" href="' + FB + '" target="_blank" rel="noopener"><img src="img/b/' + k + '-s.jpg" alt="Kitang Aya Facebook post" loading="lazy"></a>'; }).join('') + '</div></section>' : '';
+    var sv = $('shelves'); if (sv) sv.innerHTML = S.map(function (s, i) { return '<section class="shelf"><div class="sh"><div><h2>' + esc(s.t) + '</h2><small>' + esc(s.sub) + '</small></div><button class="lnk" data-s="' + i + '">See all ' + (s.l.length >= 14 ? '' : '') + '→</button></div><div class="swrap"><button class="sar l" data-ar="-1" aria-label="Scroll left">‹</button><div class="srow">' + s.l.map(function (o) { return mini(o, s.badge(o)); }).join('') + '</div><button class="sar r" data-ar="1" aria-label="Scroll right">›</button></div></section>'; }).join('') + fbh;
+    var tr = $('btrack'), dots = h.querySelectorAll('.bdots button');
+    function mark() { var w = tr.clientWidth || 1; cur = Math.round(tr.scrollLeft / w); [].forEach.call(dots, function (d, i) { d.classList.toggle('on', i === cur); }); }
+    function go(i) { cur = (i + B.length) % B.length; tr.scrollTo({ left: cur * tr.clientWidth, behavior: RM ? 'auto' : 'smooth' }); }
+    tr.addEventListener('scroll', function () { clearTimeout(tr._m); tr._m = setTimeout(mark, 60); });
+    [].forEach.call(dots, function (d) { d.onclick = function () { go(+d.dataset.d); auto(); }; });
+    function auto() { clearInterval(TM); if (!RM) TM = setInterval(function () { if (document.hidden || !document.body.classList.contains('browse')) return; go(cur + 1); }, 5000); }
+    tr.addEventListener('pointerdown', auto); auto(); mark();
+    var click = function (e) {
+      var ar = e.target.closest('[data-ar]'); if (ar) { var row = ar.parentNode.querySelector('.srow'); row.scrollBy({ left: +ar.dataset.ar * row.clientWidth * .85, behavior: 'smooth' }); return; }
+      var t = e.target.closest('[data-b],[data-s],[data-c]'); if (!t) return;
+      if (t.dataset.b != null) B[+t.dataset.b].act();
+      else if (t.dataset.s != null) S[+t.dataset.s].act();
+      else { var o = ALL.find(function (x) { return x.code === t.dataset.c; }); if (o) open(o); }
+    };
+    h.onclick = click; if (sv) sv.onclick = click;
+  }
+  window.KA_HOME = home;
+})();
 })();
