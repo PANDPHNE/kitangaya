@@ -306,11 +306,29 @@ a.hbtn{text-decoration:none;display:inline-flex;align-items:center}
 @media(min-width:900px){.ord .ppin{margin:0 auto}.ophs img{max-height:280px}}
 .ord .ppin{perspective:none}
 @media(prefers-reduced-motion:reduce){.onext,.onext i,.oflash,.ord .btn.p{animation:none!important}}
+
+/* Dec 7 · order sent + My orders */
+.okring{width:84px;height:84px;margin:6px auto 8px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#3BD27A,#1E7B45);display:flex;align-items:center;justify-content:center;box-shadow:0 14px 30px -10px rgba(30,123,69,.7);animation:opop .7s cubic-bezier(.2,1.4,.4,1) both}
+.okring .oi{background:none;box-shadow:none;color:#fff;width:48px;height:48px;animation:none}.okring .oi svg{width:44px;height:44px;stroke-width:3}
+.omsg{background:#EAF2FF;border:2px solid #9DBEF5;border-radius:18px;padding:16px;margin:14px 0;line-height:1.5}.omsg>b{display:block;font-size:1.1rem;color:#0B4DB8;margin-bottom:4px}
+.omsg .btn.big{display:flex;justify-content:center;width:100%;margin-top:12px;min-height:54px;font-size:1.05rem;background:#0866FF;color:#fff;box-shadow:0 6px 0 #0447B5}
+.ocount{margin-top:10px;font-size:.9rem;color:#33507E}.ocount b{display:inline-block;min-width:1ch;animation:opop .5s}
+.mo .moh{display:flex;align-items:center;gap:10px;color:#fff;margin:8px 0 14px}
+.moacct{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;border-radius:14px;padding:10px 14px;margin-bottom:10px;font-weight:700;color:var(--g)}.moacct span{flex:1}
+.mot{display:flex;gap:12px;align-items:center}.mot img{width:72px;height:72px;border-radius:12px;object-fit:cover;background:#E9E3D9}
+.most{display:flex;align-items:center;gap:8px;margin:12px 0 6px;font-weight:800;color:#14532D;background:#E3F4E8;border-radius:12px;padding:9px 12px}.most i{width:10px;height:10px;border-radius:50%;background:#22A559;animation:pulse 1.6s infinite}
+.most.bad{color:#8A1C1C;background:#FDE8E8}.most.bad i{background:#D93636}
+.motl{list-style:none;margin:8px 0 12px;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:.78rem;font-weight:700;color:var(--mut);text-align:center}
+.motl li{border-top:4px solid var(--line);padding-top:6px}.motl li.ok{border-color:#22A559;color:#1E7B45}.motl li.on{border-color:#E8A100;color:#8A5A00}
+.mocard .btn.l{width:100%}
+.ord.fin{background:var(--bg)}
+.ord label.mokeep{display:flex;gap:10px;align-items:center;margin:14px 0;font-size:.95rem;text-transform:none;letter-spacing:0;font-weight:600;cursor:pointer}.mokeep input{width:22px;height:22px;min-height:0;accent-color:#0B3D2E}
 </style></head><body>
 <div class="ann">🔥 One unit each · Paunahan lang! · Real photos · Honest condition</div>
 <header><div class="wrap">
  <div class="hd"><a class="logo" href="./"><img src="assets/logo.png" alt="Kitang Aya Phoneshop"></a><span class="sp"></span>
   <a class="hbtn" id="revBtn" target="_blank" rel="noopener" href="https://www.facebook.com/mainkitangayaphoneshop/reviews/?id=100083552312933&amp;sk=reviews">Reviews</a>
+  <button class="hbtn" id="myBtn">My orders</button>
   <button class="hbtn" id="savedBtn" aria-label="Saved phones">♥ Saved <b id="savedN">0</b></button>
   <button class="hbtn" id="bigt" aria-pressed="false">A+</button></div>
  <div class="hero"><h1>Flagship phones, <em>sulit na presyo.</em><br>Real photos, honest condition.</h1><p id="sub">Loading available phones…</p><a class="pick" href="reco.html">Hindi sigurado? Pumili kami ng 3 para sa budget mo →</a></div>

@@ -123,8 +123,9 @@ function out() {
     P.forEach(function (g, i) { drawPage(cvs[i], g, i * 3, i + 1, P.length, im.slice(i * 3, i * 3 + 3)); });
   });
   var lab = budLabel(), who = /^kapareho/.test(lab) ? 'phones like ' + title(LIKE) : lab === 'para sa\'yo' ? 'phones for you' : 'phones for ' + lab;
-  $('txt').value = 'Hi! Here are ' + PICK.length + ' available ' + who + '.\n' + (P.length > 1 ? 'The ' + P.length + ' photos show' : 'The photo shows') + ' the price, condition and code of each unit.\n\n' +
-    'To reserve, just reply the CODE (e.g. ' + PICK[0].code + ').\nWant to see it first? Reply VIDEO + CODE.\n\nOne unit each, paunahan 🔥';
+  var tag = /^kapareho/.test(lab) ? 'kapareho ng ' + title(LIKE) : lab === 'para sa\'yo' ? 'pasok sa hinahanap nyo' : 'pasok sa budget na ' + lab;
+  $('txt').value = 'Hi po! Eto po ang ' + PICK.length + ' available na ' + tag + ' 🔥\n' + 'Nasa ' + (P.length > 1 ? P.length + ' photos' : 'photo') + ' na po ang presyo, condition at code ng bawat unit.\n\n' +
+    'Para ma-reserve, reply lang po ng CODE (hal. ' + PICK[0].code + ').\nGusto nyo po muna makita? Reply ng VIDEO + CODE.\n\nIsang unit lang po bawat isa, kaya paunahan 💪';
   var mt = 'Hi Kitang Aya! I am interested in: ' + PICK.map(function (o) { return o.code; }).join(', ');
   $('msgr').hidden = !C.MESSENGER; if (C.MESSENGER) $('msgr').href = C.MESSENGER + (C.MESSENGER.indexOf('?') < 0 ? '?' : '&') + 'text=' + encodeURIComponent(mt);
 }

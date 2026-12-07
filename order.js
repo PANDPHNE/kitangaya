@@ -148,7 +148,7 @@
     if (S.step === 2) b = payStep();
     if (S.step === 3) b = details();
     if (S.step === DONE) b = done();
-    S.d.querySelector('#ost').innerHTML = S.step < DONE ? bar() : ''; var sd = S.d.querySelector('#oside'); if (S.step < DONE) { if (!sd.firstChild) sd.innerHTML = side(); sd.className = S.step > 1 ? 'mini' : ''; } else sd.innerHTML = ''; S.d.querySelector('.olay').classList.toggle('one', S.step === DONE); S.d.querySelector('#obody').innerHTML = b; if (!S.keep) { S.d.querySelector('.ppin').scrollTop = 0; S.d.scrollTop = 0; } S.keep = false;
+    S.d.querySelector('#ost').innerHTML = S.step < DONE ? bar() : ''; var sd = S.d.querySelector('#oside'); if (S.step < DONE) { if (!sd.firstChild) sd.innerHTML = side(); sd.className = S.step > 1 ? 'mini' : ''; } else sd.innerHTML = ''; S.d.querySelector('.olay').classList.toggle('one', S.step === DONE); S.d.classList.toggle('fin', S.step === DONE); S.d.querySelector('#obody').innerHTML = b; if (!S.keep) { S.d.querySelector('.ppin').scrollTop = 0; S.d.scrollTop = 0; } S.keep = false;
     var im = S.d.querySelector('#oimg') || S.d.querySelector('#oimg2'); if (im) Promise.resolve(o.front ? 'img/t/' + o.code + '-F.jpg' : soon(o)).then(function (u) { im.src = u; });
     var ag = S.d.querySelector('#agree'); if (ag) ag.onchange = function () { S.agree = ag.checked; guide(); };
     var c3 = S.d.querySelector('#o3d'); if (c3) { var tilt = function (rx, ry) { c3.firstChild.style.transform = 'rotateX(' + rx + 'deg) rotateY(' + ry + 'deg)'; c3.firstChild.style.setProperty('--gx', (50 + ry * 4) + '%'); c3.firstChild.style.setProperty('--gy', (50 - rx * 4) + '%'); };   // 3D card: follows the finger / mouse / phone tilt, gently
@@ -159,6 +159,7 @@
     if (!S.d._gw) { S.d._gw = 1; S.d.addEventListener('input', function () { setTimeout(guide, 0); }); S.d.addEventListener('change', function () { setTimeout(guide, 50); setTimeout(guide, 1500); }); }
     if (S.step < DONE && !S.t) { S.t = setInterval(poll, 20000); poll(); }
     if (S.step === DONE && S.t) { clearInterval(S.t); S.t = null; }
+    if (S.step === DONE && !S.cd) countdown();
   }
   function accts() { return (O.PAY || []).filter(function (a) { return a.label && a.number; }); }
   function acctPanel(i) {
@@ -200,18 +201,72 @@
       if (j && j.sold && window.KA_SOLD) { window.KA_SOLD.hide([o.code]); } if (!j || !j.ok) throw new Error((j && j.error) || 'not saved'); S.id = j.id; ev('order_sent', o.code); flush(); try { var mine = JSON.parse(localStorage.getItem('ka_mine') || '[]'); mine.push(o.code); localStorage.setItem('ka_mine', JSON.stringify(mine.slice(-30))); } catch (z) {} S.step = DONE; render();
     }).catch(function (e) { bt.disabled = false; bt.textContent = 'Place order'; bad('Not sent (' + e.message + '). Please try again, or message us with your screenshot.'); });
   }
+  /* Dec 7 · after ordering: Messenger opens by itself with a ready message (so the shop knows who sent the DP) + the buyer is signed in to My orders on this phone */
+  function hiMsg() { var o = S.o, a = accts()[S.acct || 0];
+    return 'Hi Kitang Aya! Nag-order po ako sa website.\nOrder no.: ' + (S.id || '') + '\nItem: ' + o.code + ' · ' + model(o) + (o.storage ? ' ' + o.storage : '') + '\nNakapag-DP na po ako ng ' + P(dpFor(S.n, '', false)) + (a ? ' via ' + a.label : '') + '.\nName: ' + (S.f.name || '') + '\nPaki-verify po. Salamat!'; }
+  function msgrUrl(t) { return C.MESSENGER ? C.MESSENGER + (C.MESSENGER.indexOf('?') < 0 ? '?' : '&') + 'text=' + encodeURIComponent(t) : ''; }
   function done() {
-    var o = S.o, c = S.cour, p = phone();
-    return '<div class="odone"><div class="big">💪</div><h2>Thank you! We got your order.</h2><p>Order no. <b>' + x(S.id || '') + '</b></p>' +
-      '<p>Our team will verify your downpayment. Once verified, the unit is yours and we will message you. <b>For faster confirmation, message or call us:</b></p>' +
-      '<div class="cta">' + (C.MESSENGER ? '<a class="btn l" target="_blank" rel="noopener" href="' + x(mUrl(o)) + '">Message us on Messenger</a>' : '') + (p ? '<a class="btn o" href="tel:' + p + '">Call ' + x(C.PHONE_SHOW || '') + '</a>' : '') + '</div>' +
-      '<div class="obox" style="text-align:left"><h3>Your order</h3>' + head().replace('id="oimg"', 'id="oimg2"') + '<p class="ps" style="margin:6px 0 0">Courier: <b>' + x(COUR[c].t) + '</b></p></div><button class="btn o" data-x="close" style="width:100%">Back to the shop</button></div>';
+    var o = S.o, c = S.cour, p = phone(), mu = msgrUrl(hiMsg());
+    try { localStorage.setItem('ka_acct', JSON.stringify({ m: S.f.mobile || '', e: S.f.email || '' })); } catch (e) {}
+    return '<div class="odone"><div class="okring">' + ic('check') + '</div><h2>Order sent! One last step.</h2><p>Order no. <b>' + x(S.id || '') + '</b></p>' +
+      (mu ? '<div class="omsg"><b>Message us on Messenger</b> so we can verify your DP right away. Ready na ang message, i-send mo lang.' +
+        '<a class="btn p shine big" id="ogoM" href="' + x(mu) + '" target="_blank" rel="noopener">Open Messenger <span class="arr">→</span></a><div class="ocount" id="ocount">Opening Messenger in <b>5</b>… <button class="lnk" data-x="stay">Stay here</button></div></div>' : '') +
+      '<div class="obox" style="text-align:left"><h3>' + ic('eye') + 'Track your order</h3><p class="ps" style="margin:0 0 10px">You are signed in on this phone with your mobile number and email. Check your order status anytime in <b>My orders</b>.</p><button class="btn o" data-x="myorders" style="width:100%">View My orders</button></div>' +
+      '<div class="obox" style="text-align:left"><h3>Your order</h3>' + head().replace('id="oimg"', 'id="oimg2"') + '<p class="ps" style="margin:6px 0 0">Courier: <b>' + x(COUR[c].t) + '</b></p></div>' +
+      (p ? '<p class="ps">Questions? Call <a href="tel:' + p + '">' + x(C.PHONE_SHOW || '') + '</a></p>' : '') + '<button class="btn o" data-x="close" style="width:100%">Back to the shop</button></div>';
   }
+  function countdown() { var el = S && S.d.querySelector('#ocount'), a = S && S.d.querySelector('#ogoM'); if (!el || !a) return; var n = 5;
+    S.cd = setInterval(function () { n--; var b = el.querySelector('b'); if (b) b.textContent = n; if (n <= 0) { clearInterval(S.cd); el.innerHTML = 'If Messenger did not open, tap the button above.'; ev('order_msgr', S.o.code); location.href = a.href; } }, 1000); }
+
+  /* ── MY ORDERS · sign in with the mobile number + email used when ordering ── */
+  var STAT = [[/CANCEL|REFUND/i, 'Cancelled', 'x'], [/NOT PAID|FAKE/i, 'Payment not found · please message us', 'x'], [/ENCODED|SHIP|DONE|RELEASED/i, 'Confirmed · preparing your unit', 3], [/VERIFIED|RESERVED/i, 'DP verified · unit reserved for you', 2], [/./, 'Checking your downpayment', 1]];
+  function stat(s) { for (var i = 0; i < STAT.length; i++) if (STAT[i][0].test(s || 'NEW')) return STAT[i]; return STAT[4]; }
+  function acct() { try { return JSON.parse(localStorage.getItem('ka_acct') || 'null'); } catch (e) { return null; } }
+  function myOrders() {
+    if (S && S.d) { clearInterval(S.t); clearInterval(S.cd); S.d.remove(); S = null; }
+    var d = $e('div', 'pp ord mo'); d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'My orders');
+    d.innerHTML = '<div class="ppbar"><button class="back" data-mo="close">← Back to shop</button><span class="sp"></span><img class="olg" src="assets/logo.png" alt="Kitang Aya Phoneshop"></div><div class="ppin" style="max-width:640px"><h2 class="moh">' + ic('eye') + 'My orders</h2><div id="mob"></div></div>';
+    document.body.appendChild(d); try { history.replaceState(null, '', '#MYORDERS'); } catch (e) {}
+    var b = d.querySelector('#mob'), A = acct();
+    function login(msg) {
+      b.innerHTML = '<div class="obox"><p style="margin:0 0 12px">Sign in with the <b>mobile number and email</b> you used when you ordered.</p>' + (msg ? '<div class="err">' + x(msg) + '</div>' : '') +
+        '<form id="mof" class="form" novalidate><label for="mom">MOBILE NUMBER</label><input id="mom" type="tel" inputmode="tel" autocomplete="tel" value="' + x(A && A.m || '') + '" placeholder="0917 123 4567"><label for="moe">EMAIL</label><input id="moe" type="email" inputmode="email" autocomplete="email" value="' + x(A && A.e || '') + '" placeholder="juan@gmail.com">' +
+        '<label class="mokeep"><input type="checkbox" id="mok" checked><span>Keep me signed in on this phone</span></label><button class="btn p shine" style="width:100%" type="submit">See my orders <span class="arr">→</span></button></form></div>';
+      b.querySelector('#mof').onsubmit = function (e) { e.preventDefault(); var m = b.querySelector('#mom').value.trim(), em = b.querySelector('#moe').value.trim(); A = { m: m, e: em };
+        if (b.querySelector('#mok').checked) try { localStorage.setItem('ka_acct', JSON.stringify(A)); } catch (x2) {} load(); };
+    }
+    function load() {
+      b.innerHTML = '<div class="obox" style="text-align:center">Loading your orders…</div>';
+      if (!URL_) return login('Order tracking is not available right now. Please message us.');
+      fetch(URL_, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ t: 'track', mobile: A.m, email: A.e }) }).then(function (r) { return r.json(); }).then(function (j) {
+        if (!j || !j.ok) return login((j && j.error) || 'Could not load. Please try again.');
+        var L = j.orders || [];
+        b.innerHTML = '<div class="moacct"><span>Signed in · ' + x(String(A.m).replace(/\D/g, '').replace(/^(\d{4})\d+(\d{3})$/, '$1 ••• $2')) + '</span><button class="lnk" data-mo="refresh">Refresh</button><button class="lnk" data-mo="out">Sign out</button></div>' +
+          (L.length ? L.map(function (q) { var s = stat(q.status), lv = s[2], steps = ['Order received', 'DP verified', 'Preparing / shipping'];
+            return '<div class="obox mocard"><div class="mot"><img src="img/t/' + x(q.code) + '-F.jpg" alt="" onerror="this.style.visibility=\'hidden\'"><div><div class="oc">' + x(q.id) + '</div><b>' + x(q.item || q.code) + '</b><div class="ps">' + x(q.code) + ' · ' + P(q.price) + ' · DP ' + P(q.dp) + '</div><div class="ps">' + x(q.courier) + (q.when ? ' · ' + new Date(q.when).toLocaleDateString('en-PH', { month: 'short', day: 'numeric' }) : '') + '</div></div></div>' +
+              '<div class="most' + (lv === 'x' ? ' bad' : '') + '"><i></i>' + x(s[1]) + '</div>' +
+              (lv === 'x' ? '' : '<ol class="motl">' + steps.map(function (t, k) { return '<li class="' + (k + 1 < lv ? 'ok' : k + 1 === lv ? 'on' : '') + '">' + t + '</li>'; }).join('') + '</ol>') +
+              '<a class="btn l" target="_blank" rel="noopener" href="' + x(msgrUrl('Hi Kitang Aya! Follow up po sa order ko: ' + q.id + ' (' + q.code + ').')) + '">Message us about this order</a></div>'; }).join('')
+            : '<div class="obox" style="text-align:center"><p>No orders found for this mobile number and email.</p><p class="ps">Use the same mobile number and email you typed when you ordered.</p><button class="btn o" data-mo="out">Try again</button></div>');
+      }).catch(function () { login('Could not connect. Please check your internet and try again.'); });
+    }
+    d.onclick = function (e) { var t = e.target.closest('[data-mo]'); if (!t) return; var k = t.dataset.mo;
+      if (k === 'close') { d.remove(); try { history.replaceState(null, '', location.pathname + location.search); } catch (x2) {} }
+      if (k === 'refresh') load();
+      if (k === 'out') { try { localStorage.removeItem('ka_acct'); } catch (x2) {} A = null; login(); } };
+    if (A && A.m && A.e) load(); else login();
+  }
+  window.KA_MYORDERS = myOrders;
+  if (/^#MYORDERS$/i.test(location.hash)) setTimeout(myOrders, 300);
+  document.addEventListener('click', function (e) { if (e.target.closest('#myBtn')) { e.preventDefault(); myOrders(); } });
+
   function act(e) {
     var a = e.target.closest('[data-x],[data-cour],[data-far]'); if (!a) return; var k = a.dataset.x;
     if (a.dataset.cour) { S.cour = a.dataset.cour; if (S.cour !== 'LALA') S.far = false; S.keep = true; var y = S.d.scrollTop; render(); S.d.scrollTop = y; var fm = S.d.querySelector('#of'); if (fm) fm.scrollIntoView({ behavior: 'smooth', block: 'start' }); ev('order_courier', S.o.code, S.cour); return; }
     if (a.dataset.far) { S.far = a.dataset.far === '1'; S.keep = true; var y2 = S.d.scrollTop; render(); S.d.scrollTop = y2; return; }
-    if (k === 'close') { clearInterval(S.t); if (S.gyro) window.removeEventListener('deviceorientation', S.gyro); S.d.remove(); S = null; return; }
+    if (k === 'stay') { clearInterval(S.cd); var oc = S.d.querySelector('#ocount'); if (oc) oc.innerHTML = 'Tap <b>Open Messenger</b> when you are ready.'; return; }
+    if (k === 'myorders') { myOrders(); return; }
+    if (k === 'close') { clearInterval(S.cd); clearInterval(S.t); if (S.gyro) window.removeEventListener('deviceorientation', S.gyro); S.d.remove(); S = null; return; }
     if (k === 'prev') { S.step--; render(); }
     if (k === 'next') { if (!okStep()) return; S.step++; render(); }
     if (k === 'tread') { S.tread = !S.tread; S.keep = true; var yy = S.d.scrollTop; render(); S.d.scrollTop = yy; return; }
