@@ -52,55 +52,86 @@
     if (!o) return; var wasSold = !!(window.KA_SOLD && window.KA_SOLD.set[o.code]); ev('order_start', o.code);
     var n = num(o); S = { o: o, n: n, step: 1, cour: '', far: false, agree: false, f: {}, shot: null, map: null };
     var d = $e('div', 'pp ord'); d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Order ' + o.code);
-    d.innerHTML = '<div class="ppbar"><button class="back" data-x="close">← Back to phone</button><span class="sp"></span><img class="olg" src="assets/logo.png" alt="Kitang Aya Phoneshop"></div><div class="ppin" style="max-width:720px"><div class="ostep" id="ost"></div><div id="obody"></div></div>';
+    d.innerHTML = '<div class="ppbar"><button class="back" data-x="close">← Back to phone</button><span class="sp"></span><img class="olg" src="assets/logo.png" alt="Kitang Aya Phoneshop"></div><div class="ppin"><div class="ostep" id="ost"></div><div class="olay"><aside id="oside"></aside><div class="osheet" id="osheet"><div class="ohandle" id="ohandle" aria-hidden="true"><i></i></div><div id="obody"></div></div></div></div>';
     document.body.appendChild(d); S.d = d; d.onclick = act; render(); if (wasSold) gone();
   }
   /* Dec 7 (v3) · CHECKOUT: 1 Review (photos · full condition · terms agreed) → 2 Pay DP (QR · screenshot) → 3 Delivery (courier · address) → 4 Done.
      Positive urgency (1 unit, first verified DP wins, live availability every 20 s) + reassurance (DP moves or is refunded if someone wins first). */
   var STEPS = ['Review', 'Pay DP', 'Delivery'], DONE = 4;
-  function bar() { return STEPS.map(function (t, i) { return '<span class="' + (i + 1 < S.step ? 'ok' : i + 1 === S.step ? 'on' : '') + '">' + (i + 1 < S.step ? '✓ ' : (i + 1) + '. ') + t + '</span>'; }).join(''); }
+  function bar() { var I = ['eye', 'wallet', 'truck']; return '<div class="obarline"><i style="width:' + ((S.step - 1) / (STEPS.length - 1) * 100) + '%"></i></div>' + STEPS.map(function (t, i) { return '<span class="' + (i + 1 < S.step ? 'ok' : i + 1 === S.step ? 'on' : '') + '">' + ic(i + 1 < S.step ? 'check' : I[i]) + t + '</span>'; }).join(''); }
   function head() { var o = S.o; return '<div class="oitem"><img id="oimg" alt=""><div><div class="oc">' + x(o.code) + '</div><b>' + x(model(o)) + '</b><div class="ps">' + x(specs(o)) + '</div><div class="op">' + (S.n ? P(S.n) : 'Price on request') + '</div></div></div>'; }
   function live() { return '<div class="olive" id="olive"><i></i><span>Available · ' + (S.checked ? 'checked ' + S.checked : 'checking now…') + '</span></div>'; }
   function upl(id, lab, txt, has) { return '<label class="oup' + (has ? ' ok' : '') + '" id="' + lab + '"' + (has ? ' style="background-image:url(' + has + ')"' : '') + '><input type="file" accept="image/*" id="' + id + '"><span>' + (has ? '✓ Uploaded · tap to change' : txt) + '</span></label>'; }
   function conds(o) { var l = (window.kpCondLines ? kpCondLines(o) : []).filter(function (t) { return !/^no issue/i.test(t); }); return l; }
+  /* Dec 7 (v4) · the unit stays in view: left column on desktop, top card on phone (compact after step 1) */
+  var ICON = { eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+    wallet: '<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 15h2"/>', up: '<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/>',
+    truck: '<path d="M3 6h11v10H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>', pin: '<path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+    bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>' };
+  function ic(k) { return '<i class="oi oi-' + k + '" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICON[k] + '</svg></i>'; }
+  function side() {
+    var o = S.o, ph = o.front ? ['F', 'B'].map(function (k) { return '<a href="img/f/' + x(o.code) + '-' + k + '.jpg" target="_blank" rel="noopener"><img src="img/t/' + x(o.code) + '-' + k + '.jpg" alt="' + (k === 'F' ? 'Front' : 'Back') + ' photo" loading="lazy" onerror="this.parentNode.remove()"><span>' + (k === 'F' ? 'Front' : 'Back') + '</span></a>'; }).join('') : '';
+    return '<div class="ourge"><b><span class="fire">🔥</span> One unit only · paunahan</b><span>First <b>verified downpayment</b> gets this phone.</span></div>' + live() +
+      '<div class="o3d" id="o3d"><div class="o3in"><div class="oglare"></div>' + head() + (ph ? '<div class="ophs">' + ph + '</div>' : '') + '</div></div>' +
+      '<div class="otrust"><span>' + ic('check') + 'Checked &amp; tested</span><span>' + ic('shield') + 'Up to 7-day warranty</span><span>' + ic('eye') + 'Real photos</span><span>' + ic('bolt') + 'DP refundable kung maunahan</span></div>';
+  }
   function review() {
     var o = S.o, l = conds(o), dp = dpFor(S.n, '', false), ph = o.front ? ['F', 'B'].map(function (k) { return '<a href="img/f/' + x(o.code) + '-' + k + '.jpg" target="_blank" rel="noopener"><img src="img/t/' + x(o.code) + '-' + k + '.jpg" alt="' + (k === 'F' ? 'Front' : 'Back') + ' photo" loading="lazy" onerror="this.parentNode.remove()"><span>' + (k === 'F' ? 'Front' : 'Back') + '</span></a>'; }).join('') : '';
-    return '<div class="ourge"><b>🔥 One unit only · paunahan.</b><span>First <b>verified downpayment</b> gets this phone. Review it, send your DP, then choose delivery. Mabilis lang, 3 steps.</span></div>' + live() +
-      '<div class="o3d" id="o3d"><div class="o3in">' + head() + '<div class="ophs">' + ph + '</div></div></div>' +
-      '<div class="obox"><h3>Condition <small>· checked by our team</small></h3>' +
+    return '' +
+      '<div class="obox"><h3>' + ic('eye') + 'Condition <small>· checked by our team</small></h3>' +
         (l.length ? '<ul class="ocond">' + l.map(function (t) { return '<li>' + x(t) + '</li>'; }).join('') + '</ul><p class="ps" style="margin:8px 0 0">All issues are listed here. Ito lang ang issue na nakita namin, wala kaming tinatago.</p>'
           : '<ul class="ocond ok"><li>No issue found · fully working</li></ul>') + '</div>' +
-      '<div class="otrust"><span>Checked &amp; tested</span><span>Up to 7-day warranty</span><span>Real photos</span><span>DP refundable kung maunahan</span></div>' +
-      '<div class="obox"><h3>Terms &amp; warranty</h3><ul class="onotes"><li><b>Downpayment</b> reserves the unit. Balance is paid on delivery or pickup.</li><li><b>Warranty</b> up to 7 days for issues <b>not</b> listed in the condition above.</li><li>The <b>listed condition</b> is accepted when you buy.</li><li><b>Paunahan:</b> the time on the receipt is the basis. If someone else gets verified first, we move your DP to another unit or refund it.</li></ul>' +
+            '<div class="obox"><h3>' + ic('shield') + 'Terms &amp; warranty</h3><ul class="onotes"><li><b>Downpayment</b> reserves the unit. Balance is paid on delivery or pickup.</li><li><b>Warranty</b> up to 7 days for issues <b>not</b> listed in the condition above.</li><li>The <b>listed condition</b> is accepted when you buy.</li><li><b>Paunahan:</b> the time on the receipt is the basis. If someone else gets verified first, we move your DP to another unit or refund it.</li></ul>' +
         '<button type="button" class="lnk" data-x="tread">' + (S.tread ? 'Hide full Terms &amp; Conditions' : 'Read the full Terms &amp; Conditions') + '</button>' + (S.tread ? '<iframe class="otnci" title="Terms and Conditions" src="' + x(O.TNC_PREVIEW || '') + '"></iframe>' : '') +
-        '<label class="ochk big"><input type="checkbox" id="agree"' + (S.agree ? ' checked' : '') + '> I have read and I agree to the <b>Terms &amp; Conditions</b> and warranty of Kitang Aya, including the listed condition of this unit.</label></div>' +
-      '<div class="err" hidden></div><div class="obar"><div><small>Downpayment to reserve</small><b>' + P(dp) + '</b></div><button class="btn p" data-x="next">Reserve this unit →</button></div>';
+        '<label class="ochk big"><input type="checkbox" id="agree"' + (S.agree ? ' checked' : '') + '><span>I have read and I agree to the <b>Terms &amp; Conditions</b> and warranty of Kitang Aya, including the listed condition of this unit.</span></label></div>' +
+      '<div class="err" hidden></div><div class="obar"><div class="onext" id="onext"></div><div><small>Downpayment to reserve</small><b>' + P(dp) + '</b></div><button class="btn p shine" data-x="next">Reserve this unit <span class="arr">→</span></button></div>';
   }
   function payStep() {
     var A = accts(), dp = dpFor(S.n, '', false); S.acct = S.acct || 0;
-    return live() + '<div class="odp"><small>Send this downpayment</small><b>' + P(dp) + '</b><small>Balance ' + P(Math.max(0, S.n - dp)) + ' · pay on delivery or pickup</small></div>' +
-      '<div class="obox"><h3>1 · Choose where to send</h3>' + (A.length ? '<div class="otabs">' + A.map(function (a, i) { return '<button data-acct="' + i + '" class="' + (a.kind || '') + (i === S.acct ? ' on' : '') + '">' + x(a.label) + '</button>'; }).join('') + '</div><div id="opanel" class="opanel">' + acctPanel(S.acct) + '</div>' : '<p>Please message us for the account.</p>') + '</div>' +
-      '<div class="obox"><h3>2 · Upload your payment screenshot</h3>' + upl('shot', 'upl', 'Tap to choose screenshot', S.shot) + '<p class="ps" style="margin:8px 0 0">Kapag na-verify na namin, sa\'yo na ang unit 💪 Kung maunahan ka, ililipat namin ang DP mo o ire-refund.</p></div>' +
-      '<div class="err" hidden></div><div class="obar"><button type="button" class="btn o" data-x="prev">← Back</button><button class="btn p" data-x="next">I sent my DP →</button></div>';
+    return '<div class="odp"><small>Send this downpayment</small><b>' + P(dp) + '</b><small>Balance ' + P(Math.max(0, S.n - dp)) + ' · pay on delivery or pickup</small></div>' +
+      '<div class="obox"><h3>' + ic('wallet') + 'Choose where to send</h3>' + (A.length ? '<div class="otabs">' + A.map(function (a, i) { return '<button data-acct="' + i + '" class="' + (a.kind || '') + (i === S.acct ? ' on' : '') + '">' + x(a.label) + '</button>'; }).join('') + '</div><div id="opanel" class="opanel">' + acctPanel(S.acct) + '</div>' : '<p>Please message us for the account.</p>') + '</div>' +
+      '<div class="obox"><h3>' + ic('up') + 'Upload your payment screenshot</h3>' + upl('shot', 'upl', 'Tap to choose screenshot', S.shot) + '<p class="ps" style="margin:8px 0 0">Kapag na-verify na namin, sa\'yo na ang unit 💪 Kung maunahan ka, ililipat namin ang DP mo o ire-refund.</p></div>' +
+      '<div class="err" hidden></div><div class="obar"><div class="onext" id="onext"></div><button type="button" class="btn o" data-x="prev">← Back</button><button class="btn p shine" data-x="next">I sent my DP <span class="arr">→</span></button></div>';
   }
   function details() {
     var c = S.cour;
     return '<div class="osent"><b>Got your screenshot.</b> Last step: how do you want to receive it?</div>' +
-      '<div class="obox"><h3>Delivery</h3><div class="ocgrid">' + Object.keys(COUR).map(function (k) { var q = COUR[k]; return '<button type="button" class="ocour' + (c === k ? ' on' : '') + '" data-cour="' + k + '"><b>' + q.t + '</b><small>' + q.tag + '</small></button>'; }).join('') + '</div>' +
+      '<div class="obox"><h3>' + ic('truck') + 'How do you want to receive it?</h3><div class="ocgrid">' + Object.keys(COUR).map(function (k) { var q = COUR[k]; return '<button type="button" class="ocour' + (c === k ? ' on' : '') + '" data-cour="' + k + '"><b>' + q.t + '</b><small>' + q.tag + '</small></button>'; }).join('') + '</div>' +
       (c ? '<details class="otier"><summary>How ' + COUR[c].t + ' works</summary><p>' + COUR[c].d + '</p><ul class="onotes">' + NOTES[c].map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul></details>' : '') +
       (c === 'LALA' ? '<div class="opts" style="margin-top:8px"><button type="button" data-far="0" class="' + (!S.far ? 'on' : '') + '">Metro Manila</button><button type="button" data-far="1" class="' + (S.far ? 'on' : '') + '">Outside Metro Manila</button></div>' : '') +
       (c === 'JNT' ? '<div class="opaid">J&amp;T needs full payment first (plus shipping fee). We will message you for the remaining amount before shipping.</div>' : '') +
       (c === 'LALA' && S.far && S.n <= 5000 ? '<div class="opaid">Outside Metro Manila, Lalamove DP is ₱1,000. We will message you for the ₱500 difference.</div>' : '') + '</div>' +
-      (c ? '<form class="form" id="of" novalidate><div class="obox"><h3>' + (c === 'PICK' ? 'Your details and visit date' : 'Where do we send it?') + '</h3>' + FIELDS[c].map(function (f) {
+      (c ? '<form class="form" id="of" novalidate><div class="obox"><h3>' + ic('pin') + (c === 'PICK' ? 'Your details and visit date' : 'Where do we send it?') + '</h3>' + FIELDS[c].map(function (f) {
         return '<label for="o_' + f[0] + '">' + x(f[1]) + '</label><input id="o_' + f[0] + '" ' + (f[0] === 'email' ? 'type="email" inputmode="email" autocomplete="email"' : f[0] === 'mobile' ? 'type="tel" inputmode="tel" autocomplete="tel"' : f[0] === 'visit' ? 'type="date"' : f[0] === 'name' ? 'autocomplete="name"' : '') + ' value="' + x(S.f[f[0]] || '') + '">'; }).join('') +
         (c === 'LALA' ? '<label>GOOGLE MAPS SCREENSHOT OF YOUR LOCATION</label>' + upl('map', 'upm', 'Tap to choose screenshot', S.map) : '') + '</div>' +
-        '<div class="err" hidden></div><div class="obar"><button type="button" class="btn o" data-x="prev">← Back</button><button class="btn p" type="submit" id="osend">Place order</button></div></form>'
-        : '<div class="obar"><button type="button" class="btn o" data-x="prev">← Back</button><span class="ps" style="flex:1">Choose a delivery option above.</span></div>') + trust();
+        '<div class="err" hidden></div><div class="obar"><div class="onext" id="onext"></div><button type="button" class="btn o" data-x="prev">← Back</button><button class="btn p shine" type="submit" id="osend">Place order</button></div></form>'
+        : '<div class="obar"><div class="onext" id="onext"></div><button type="button" class="btn o" data-x="prev">← Back</button></div>') + trust();
+  }
+  /* Dec 7 (v4) · Grab-style guidance: the bar always says what to do next; the button lights up when ready; a wrong tap points at what is missing */
+  function lab(f) { var t = f[1].split('(')[0].trim().toLowerCase(); return t.replace(/gmail \/ email/, 'email'); }
+  function guide() {
+    var g = S && S.d.querySelector('#onext'); if (!g) return; var t = '', ok = false, c = S.cour;
+    if (S.step === 1) { ok = S.agree; t = ok ? 'All set. Tap <b>Reserve this unit</b>' : 'Next: check the condition, then tick <b>I agree</b>'; }
+    if (S.step === 2) { ok = !!S.shot; t = ok ? 'Screenshot added. Tap <b>I sent my DP</b>' : 'Next: send <b>' + P(dpFor(S.n, '', false)) + '</b>, then upload the screenshot'; }
+    if (S.step === 3) { if (!c) t = 'Next: choose how you want to receive it';
+      else { var miss = FIELDS[c].filter(function (f) { return !String(S.f[f[0]] || '').trim(); }); if (!miss.length && c === 'LALA' && !S.map) t = 'Next: upload your <b>Google Maps screenshot</b>';
+        else if (miss.length) t = 'Next: fill in <b>' + x(lab(miss[0])) + '</b>' + (miss.length > 1 ? ' · ' + (miss.length - 1) + ' more' : '');
+        else { ok = true; t = 'Ready. Tap <b>Place order</b>'; } } }
+    g.className = 'onext' + (ok ? ' ok' : ''); g.innerHTML = '<i></i><span>' + t + '</span>';
+    var bt = S.d.querySelector('.obar .btn.p'); if (bt) bt.classList.toggle('dim', !ok);
+  }
+  function flash(sel) { var el = S.d.querySelector(sel); if (!el) return; el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.remove('oflash'); void el.offsetWidth; el.classList.add('oflash'); }
+  function drag() {   // phone: drag the sheet up to shrink the unit card, down to see it again
+    var h = S.d.querySelector('#ohandle'), sh = S.d.querySelector('#osheet'), sd = S.d.querySelector('#oside'); if (!h || h._w) return; h._w = 1; var y0 = null;
+    h.onpointerdown = function (e) { y0 = e.clientY; h.setPointerCapture(e.pointerId); sh.style.transition = 'none'; };
+    h.onpointermove = function (e) { if (y0 == null) return; sh.style.transform = 'translateY(' + Math.max(-60, Math.min(60, e.clientY - y0)) + 'px)'; };
+    h.onpointerup = h.onpointercancel = function (e) { if (y0 == null) return; var dy = e.clientY - y0; y0 = null; sh.style.transition = ''; sh.style.transform = '';
+      if (dy < -30) sd.classList.add('mini'); else if (dy > 30) sd.classList.remove('mini'); else sd.classList.toggle('mini'); };
   }
   function okStep() {
     var er = S.d.querySelector('.err'); function bad(t) { er.hidden = false; er.textContent = t; er.scrollIntoView({ behavior: 'smooth', block: 'center' }); return false; }
-    if (S.step === 1 && !S.agree) return bad('Please tick "I have read and I agree" to continue.');
-    if (S.step === 2 && !S.shot) return bad('Please upload your payment screenshot so we can reserve it for you.');
+    if (S.step === 1 && !S.agree) { flash('.ochk.big'); return bad('Please tick "I have read and I agree" to continue.'); }
+    if (S.step === 2 && !S.shot) { flash('#upl'); return bad('Please upload your payment screenshot so we can reserve it for you.'); }
     er.hidden = true; return true;
   }
   /* availability check every 20 s while the checkout is open */
@@ -110,21 +141,22 @@
   /* NAUNAHAN: the unit is gone (a DP was verified) → lively, polite, and 3 closest phones right away */
   function gone() { if (!S || S.step === DONE || S.gone) return; S.gone = 1; clearInterval(S.t); ev('order_gone', S.o.code);
     var paid = !!S.shot;
-    S.d.querySelector('#ost').innerHTML = ''; S.d.querySelector('#obody').innerHTML = window.KA_GONE ? window.KA_GONE(S.o, paid) : '<h2>Naunahan ka na </h2>'; S.d.scrollTop = 0; }
+    S.d.querySelector('#ost').innerHTML = ''; S.d.querySelector('#oside').innerHTML = ''; S.d.querySelector('.olay').classList.add('one'); S.d.querySelector('#obody').innerHTML = window.KA_GONE ? window.KA_GONE(S.o, paid) : '<h2>Naunahan ka na </h2>'; S.d.scrollTop = 0; }
   function render() {
     var o = S.o, b = '';
     if (S.step === 1) b = review();
     if (S.step === 2) b = payStep();
     if (S.step === 3) b = details();
     if (S.step === DONE) b = done();
-    S.d.querySelector('#ost').innerHTML = S.step < DONE ? bar() : ''; S.d.querySelector('#obody').innerHTML = b; if (!S.keep) { S.d.querySelector('.ppin').scrollTop = 0; S.d.scrollTop = 0; } S.keep = false;
+    S.d.querySelector('#ost').innerHTML = S.step < DONE ? bar() : ''; var sd = S.d.querySelector('#oside'); if (S.step < DONE) { if (!sd.firstChild) sd.innerHTML = side(); sd.className = S.step > 1 ? 'mini' : ''; } else sd.innerHTML = ''; S.d.querySelector('.olay').classList.toggle('one', S.step === DONE); S.d.querySelector('#obody').innerHTML = b; if (!S.keep) { S.d.querySelector('.ppin').scrollTop = 0; S.d.scrollTop = 0; } S.keep = false;
     var im = S.d.querySelector('#oimg') || S.d.querySelector('#oimg2'); if (im) Promise.resolve(o.front ? 'img/t/' + o.code + '-F.jpg' : soon(o)).then(function (u) { im.src = u; });
-    var ag = S.d.querySelector('#agree'); if (ag) ag.onchange = function () { S.agree = ag.checked; };
-    var c3 = S.d.querySelector('#o3d'); if (c3) { var tilt = function (rx, ry) { c3.firstChild.style.transform = 'rotateX(' + rx + 'deg) rotateY(' + ry + 'deg)'; };   // 3D card: follows the finger / mouse / phone tilt, gently
+    var ag = S.d.querySelector('#agree'); if (ag) ag.onchange = function () { S.agree = ag.checked; guide(); };
+    var c3 = S.d.querySelector('#o3d'); if (c3) { var tilt = function (rx, ry) { c3.firstChild.style.transform = 'rotateX(' + rx + 'deg) rotateY(' + ry + 'deg)'; c3.firstChild.style.setProperty('--gx', (50 + ry * 4) + '%'); c3.firstChild.style.setProperty('--gy', (50 - rx * 4) + '%'); };   // 3D card: follows the finger / mouse / phone tilt, gently
       c3.onpointermove = function (e) { var r = c3.getBoundingClientRect(); tilt(((e.clientY - r.top) / r.height - .5) * -10, ((e.clientX - r.left) / r.width - .5) * 12); }; c3.onpointerleave = function () { tilt(4, -6); };
       if (!S.gyro && window.DeviceOrientationEvent) { S.gyro = function (e) { var k = S && S.d.querySelector('#o3d'); if (!k || e.beta == null) return; k.firstChild.style.transform = 'rotateX(' + Math.max(-8, Math.min(8, (e.beta - 45) / 4)) + 'deg) rotateY(' + Math.max(-10, Math.min(10, e.gamma / 3)) + 'deg)'; }; window.addEventListener('deviceorientation', S.gyro); } }
     var bd = S.d.querySelector('#obody'); bd.classList.remove('oflip'); void bd.offsetWidth; bd.classList.add('oflip');
-    wirePay();
+    wirePay(); drag(); guide();
+    if (!S.d._gw) { S.d._gw = 1; S.d.addEventListener('input', function () { setTimeout(guide, 0); }); S.d.addEventListener('change', function () { setTimeout(guide, 50); setTimeout(guide, 1500); }); }
     if (S.step < DONE && !S.t) { S.t = setInterval(poll, 20000); poll(); }
     if (S.step === DONE && S.t) { clearInterval(S.t); S.t = null; }
   }
@@ -145,7 +177,7 @@
   function shrink(file, cb) { var r = new FileReader(); r.onload = function () { var im = new Image(); im.onload = function () { var m = 1600, w = im.width, h = im.height, s = Math.min(1, m / Math.max(w, h)), cv = document.createElement('canvas'); cv.width = Math.round(w * s); cv.height = Math.round(h * s); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); cb(cv.toDataURL('image/jpeg', .82)); }; im.onerror = function () { cb(null); }; im.src = r.result; }; r.readAsDataURL(file); }
   function wirePay() {
     var d = S.d;
-    [['shot', 'upl', 'shot'], ['map', 'upm', 'map']].forEach(function (z) { var i = d.querySelector('#' + z[0]); if (!i) return; i.onchange = function () { var lb = d.querySelector('#' + z[1]); lb.querySelector('span').textContent = '⏳ Inaayos ang photo…'; shrink(i.files[0], function (u) { S[z[2]] = u; lb.classList.toggle('ok', !!u); lb.querySelector('span').innerHTML = u ? 'Ready · tap to change' : 'Hindi mabasa ang photo — subukan ulit'; if (u) lb.style.backgroundImage = 'url(' + u + ')'; }); }; });
+    [['shot', 'upl', 'shot'], ['map', 'upm', 'map']].forEach(function (z) { var i = d.querySelector('#' + z[0]); if (!i) return; i.onchange = function () { var lb = d.querySelector('#' + z[1]); lb.querySelector('span').textContent = 'Preparing photo…'; shrink(i.files[0], function (u) { S[z[2]] = u; lb.classList.toggle('ok', !!u); lb.querySelector('span').innerHTML = u ? 'Ready · tap to change' : 'Could not read the photo. Please try again.'; if (u) lb.style.backgroundImage = 'url(' + u + ')'; guide(); }); }; });
     if (!d._payWired) d._payWired = 1, d.addEventListener('click', function (e) {
       var cp = e.target.closest('[data-cp]'); if (cp) { e.preventDefault(); var a = accts()[cp.dataset.cp]; copyTxt(String(a.number).replace(/\s/g, '')); toast('Copied: ' + a.number); return; }
       var t = e.target.closest('[data-acct]'); if (t && S) { S.acct = +t.dataset.acct; [].forEach.call(d.querySelectorAll('[data-acct]'), function (b) { b.classList.toggle('on', b === t); }); d.querySelector('#opanel').innerHTML = acctPanel(S.acct); }
@@ -157,7 +189,7 @@
     var d = S.d, er = d.querySelector('.err'), c = S.cour, miss = FIELDS[c].filter(function (f) { return !String(S.f[f[0]] || '').trim(); });
     function bad(t) { er.hidden = false; er.textContent = t; er.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
     if (!S.shot) return bad('Please upload your payment screenshot (step 2).');
-    if (miss.length) return bad('Please fill in: ' + miss.map(function (f) { return f[1]; }).join(', '));
+    if (miss.length) { flash('#o_' + miss[0][0]); return bad('Please fill in: ' + miss.map(function (f) { return f[1]; }).join(', ')); }
     if (!/^(\+?63|0)9\d{9}$/.test(String(S.f.mobile).replace(/[^\d+]/g, ''))) return bad('Please check your contact number (e.g. 0917 123 4567).');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(S.f.email || '').trim())) return bad('Please check your Gmail / email (e.g. juan@gmail.com).');
     if (c === 'LALA' && !S.map) return bad('Please upload a Google Maps screenshot of your location.');

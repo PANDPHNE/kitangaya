@@ -50,6 +50,10 @@ header p{margin:0;opacity:.85;font-size:.92rem}
 @media(max-width:999px){#outBox{display:none}body.sheet #outBox{display:block;position:fixed;left:0;right:0;bottom:0;z-index:60;margin:0;max-height:90vh;overflow:auto;border-radius:20px 20px 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
  body.sheet .kbg{display:block;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:55}body.sheet .kx{display:flex;position:absolute;right:12px;top:10px;width:40px;height:40px;border-radius:50%;border:0;background:#EEE7DD;align-items:center;justify-content:center;cursor:pointer}
  .out{grid-template-columns:1fr}.out canvas{max-height:52vh;width:auto;max-width:100%;margin:0 auto;display:block}.out textarea{min-height:160px}}
+.cvs{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:4px}.cvs::-webkit-scrollbar{display:none}
+.cvs figure{margin:0;flex:0 0 88%;scroll-snap-align:start}.cvs figure:only-child{flex-basis:100%}.cvs canvas{width:100%;height:auto;display:block;border-radius:14px;box-shadow:0 10px 24px -12px rgba(0,0,0,.35)}
+.cvs figcaption{text-align:center;font-size:.85rem;color:var(--mut);margin-top:6px}.cvs .lnk{font:inherit;font-weight:700;color:var(--g);background:none;border:0;padding:4px;cursor:pointer;text-decoration:underline}
+@media(max-width:999px){.out .cvs canvas{max-height:none;width:100%}}
 </style></head><body>
 <header><div class="wrap"><a href="./">← All phones</a><h1>Pick for me: <em>best phones</em> for your budget</h1><p>Choose your budget and what you need. We show the best available units right now. One unit each, paunahan.</p></div></header>
 <main class="wrap lay"><div class="lc">
@@ -59,16 +63,16 @@ header p{margin:0;opacity:.85;font-size:.92rem}
  <div class="step"><h2>3 · What matters most <small>(optional)</small></h2><div class="chips" id="use"></div></div>
  <div class="step"><h2>Sold na ang gusto mo? <small>Type its item code or IMEI, we find the closest ones</small></h2>
   <div class="row"><input id="like" placeholder="KA1234 or IMEI" style="width:200px;text-transform:uppercase"><button class="btn o" id="likeGo">Find similar</button><span class="note" id="likeMsg"></span></div></div>
- <div class="step"><h2 id="rhd">Best matches</h2><div class="note">Tap a phone to add or remove (up to 9). We picked the top 5 for you.</div><div class="res" id="res"></div></div>
+ <div class="step"><h2 id="rhd">Best matches</h2><div class="note" style="margin:0 0 6px;font-weight:700">How many to send?</div><div class="chips" id="size" style="margin-bottom:10px"></div><div class="note">We picked the top ones for you. Tap a phone to add or remove (up to 9).</div><div class="res" id="res"></div></div>
  </div><div class="rc"><div class="kbg" id="kbg"></div>
  <div class="step" id="outBox" hidden><button class="kx" id="kx" aria-label="Close">✕</button><h2>Ready to send</h2>
-  <div class="out"><div><canvas id="cv" width="1080" height="1350" aria-label="Picture of the 3 picks"></canvas>
-   <div class="btns"><button class="btn p" id="shareImg">Share picture</button><button class="btn o" id="copyImg">Copy picture</button><button class="btn o" id="dlImg">Save picture</button></div></div>
+  <div class="out"><div><div class="cvs" id="cvs"></div><div class="note" style="margin:4px 0 8px">Swipe to see every photo. Each photo holds 3 phones.</div>
+   <div class="btns"><button class="btn p" id="shareImg">Share all photos</button><button class="btn o" id="copyImg">Copy photo 1</button><button class="btn o" id="dlImg">Save all photos</button></div></div>
    <div><textarea id="txt" aria-label="Message text"></textarea>
    <div class="btns"><button class="btn p" id="copyTxt">Copy message</button><a class="btn l" id="msgr" target="_blank" rel="noopener">Send sa Messenger</a></div>
    <div class="note">For staff: paste the picture and message in Business Suite. No link needed, the buyer just replies with the code.</div></div></div></div>
  </div><div style="height:90px"></div>
 </main>
-<div class="sbar" id="sbar" hidden><div><b id="sbN">3 picks ready</b><span>Picture + message to send</span></div><button class="btn p" id="sbGo">Send picks</button></div>
+<div class="sbar" id="sbar" hidden><div><b id="sbN">3 picks ready</b><span>Photos + message to send</span></div><button class="btn p" id="sbGo">Send picks</button></div>
 <script src="config.js"></script><script src="kp-common.js"></script><script src="reco.js"></script>
 </body></html>
