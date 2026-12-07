@@ -172,3 +172,11 @@ function kpSell(o){
   if(m&&n&&m>n)out.push('Mas mura ng ₱'+Math.round(m-n).toLocaleString('en-US')+' kumpara sa market price.');
   return out.join(' ');
 }
+
+/* Dec 7 · IMEI search without exposing IMEIs: the catalog carries only ih = first 16 hex of SHA-256('ka|' + first 15 digits). */
+var KA_IH = {};
+function kaIh(d) { d = String(d || '').replace(/\D/g, '').slice(0, 15); if (d.length < 14 || !(window.crypto && crypto.subtle)) return Promise.resolve('');
+  if (KA_IH[d]) return Promise.resolve(KA_IH[d]);
+  return crypto.subtle.digest('SHA-256', new TextEncoder().encode('ka|' + d)).then(function (b) { var h = Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('').slice(0, 16); KA_IH[d] = h; return h; }).catch(function () { return ''; }); }
+var KA_SOLDP = null;
+function kaSoldList() { return KA_SOLDP || (KA_SOLDP = fetch('data/sold.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) { return d.items || []; }).catch(function () { return []; })); }

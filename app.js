@@ -66,6 +66,7 @@ var SYN={iphone:['iphone','apple'],ip:['iphone','apple'],apple:['iphone','apple'
 var FILL=/^(po|yung|ung|ang|ng|na|pa|pls|please|lang|for|the|a|an|mga|sa|may|meron|available|avail|hm|magkano|price|phone|cp|unit|budget|ko|ni|si|or|and|with|w|gusto|need|want)$/;
 function kn(s){var m=String(s).replace(/,/g,'').match(/^₱?(\d+(?:\.\d+)?)(k)?$/i);return m?Number(m[1])*(m[2]||Number(m[1])<200?1000:1):0}
 function qparse(raw){var s=raw.toLowerCase().replace(/[₱,]/g,'').trim(),r={codes:[],lo:0,hi:0,words:[]};if(!s)return r;
+  s=s.replace(/\b(\d[\d -]{12,20}\d)\b/g,function(x){var d=x.replace(/\D/g,'');if(d.length<14||d.length>17)return x;d=d.slice(0,15);r.imei=d;var h=KA_IH[d];if(h===undefined){r.imeiWait=1;r.codes.push('#');kaIh(d).then(function(v){KA_IH[d]=v||'';draw()})}else{var m=h&&ALL.find(function(o){return o.ih===h});if(m)r.codes.push(m.code);else{r.imeiNone=1;r.codes.push('#')}}return ' '});
   s=s.replace(/\bka\s*-?\s*(\d{2,6})\b/g,function(x,n){r.codes.push('KA'+n);return ' '});
   s=s.replace(/\b(\d+(?:\.\d+)?k?)\s*(?:-|to|hanggang)\s*(\d+(?:\.\d+)?k?)\b/g,function(x,a,b){r.lo=kn(a);r.hi=kn(b);return ' '});
   s=s.replace(/\b(?:under|below|less than|max|hanggang|up to|baba|pababa|<)\s*(\d+(?:\.\d+)?k?)\b/g,function(x,a){r.hi=kn(a);return ' '});
@@ -102,12 +103,20 @@ function card(o,i){return '<article class="it" data-i="'+i+'" tabindex="0" role=
 function wire(root){[].forEach.call(root.querySelectorAll('canvas[data-i]'),function(c){IO.observe(c)});
   [].forEach.call(root.querySelectorAll('.it'),function(d){d.onclick=function(e){var h=e.target.closest('.heart');if(h){e.stopPropagation();var on=toggleSave(h.dataset.s);h.classList.toggle('on',on);h.textContent=on?'♥':'♡';h.setAttribute('aria-pressed',on);return}open(ALL[d.dataset.i])};
     d.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open(ALL[d.dataset.i])}}})}
+/* Dec 7: a code or IMEI with no available match → SOLD (with Pick similar) or "not in our records" */
+var LOOKN='';function lookNone(code,QP){var key=code+'|'+(QP.imei||'');LOOKN=key;var box=$('none');
+  if(QP.imeiWait){box.innerHTML='Checking IMEI…';return}
+  box.innerHTML='Checking '+esc(code||'IMEI')+'…';
+  kaSoldList().then(function(sl){if(LOOKN!==key)return;var h=QP.imei?KA_IH[QP.imei]:'',o=sl.find(function(s){return (code&&s.code===code)||(h&&s.ih===h)});
+    var lab=code||('IMEI '+QP.imei);if(!code&&!o&&!ALL.some(function(x){return x.ih})){box.innerHTML='<div class="nsold"><b>IMEI search is updating.</b><p>Please search by item code for now, or message us.</p></div>';return}
+    box.innerHTML=o?'<div class="nsold"><span class="nsb">SOLD</span><b>'+esc(o.code)+'</b> · '+esc(nice(model(o)))+(o.storage?' '+esc(o.storage):'')+'<p>This unit is already sold. We can find you similar phones that are still available.</p><a class="btn p" href="reco.html?like='+encodeURIComponent(o.code)+'">Pick similar phones →</a></div>'
+      :'<div class="nsold"><span class="nsb no">NOT FOUND</span><b>'+esc(lab)+'</b><p>This is not in our records. Please check the '+(code?'item code':'IMEI')+' and try again.</p><a class="btn o" href="reco.html">Pick a phone for me →</a></div>'})}
 function draw(keep){var l=list(),Q=Qsel(),q=$('q').value.trim();if(!keep)SHOWN=PAGE;
   var af=[];if(SAVEDONLY)af.push('<button class="af" data-x="saved">♥ Saved <i>✕</i></button>');if(Q)af.push('<button class="af" data-x="q">'+Q.i+' '+esc(Q.t)+' <i>✕</i></button>');if(q)af.push('<button class="af" data-x="s">“'+esc(q)+'” <i>✕</i></button>');if($('fltN')&&fcount())af.push('<button class="af" data-x="f">'+fcount()+' filter'+(fcount()>1?'s':'')+' <i>✕</i></button>');
   $('rh').innerHTML='<span class="n">'+l.length+' phone'+(l.length===1?'':'s')+'</span>'+af.join('')+(af.length>1?'<button class="lnk" data-x="all">Clear all</button>':'');
   [].forEach.call($('rh').querySelectorAll('[data-x]'),function(b){b.onclick=function(){var x=b.dataset.x;if(x==='saved'||x==='all')SAVEDONLY=false;if(x==='q'||x==='all'){QSEL='';$('so').value='best'}if(x==='s'||x==='all')$('q').value='';if(x==='f'||x==='all'){['fmin','fmax','fbr','fst','fcd','fuse'].forEach(function(i){if($(i))$(i).value=''});fcount()}quick();draw()}});
   $('none').hidden=!!l.length;$('none').innerHTML=SAVEDONLY?'No saved phones yet. Tap the ♡ on any phone to keep it here.':'Nothing like that right now.<br><br><button class="btn p" id="nf">Tell us what you need — we\'ll message you</button>';
-  var qc=qparse($('q').value).codes;if(!l.length&&qc.length)$('none').innerHTML='<b>'+esc(qc.join(', '))+'</b> is sold or not posted yet.<br><br><a class="btn p" href="reco.html?like='+encodeURIComponent(qc[0])+'">See the 3 closest phones →</a>';
+  var QP2=qparse($('q').value),qc=QP2.codes.filter(function(c){return c!=='#'});if(!l.length&&(qc.length||QP2.imei))lookNone(qc[0]||'',QP2);
   if($('nf'))$('nf').onclick=function(){openForm(null,'Looking for a phone (not listed)')};
   $('grid').innerHTML=l.slice(0,SHOWN).map(function(o){return card(o,ALL.indexOf(o))}).join('');wire($('grid'));
   $('more').hidden=l.length<=SHOWN;$('prog').textContent=l.length>SHOWN?'Showing '+SHOWN+' of '+l.length:''}
@@ -230,12 +239,12 @@ function soldHide(list){if(!list.length)return;list.forEach(function(c){SOLDSET[
  var pp=document.querySelector('.pp:not(.ord)'),k=pp&&pp.getAttribute('data-code');if(k&&SOLDSET[k])soldMark(pp)}
 /* Dec 7 · NAUNAHAN screen: lively but polite, with the 3 closest phones right away (checkout, phone page, checkout links shared to many people) */
 function mine(c){try{return JSON.parse(localStorage.getItem('ka_mine')||'[]').indexOf(c)>=0}catch(e){return false}}
-function goneHtml(o,paid){if(mine(o.code))return '<div class="ogone ok"><div class="gb">💪</div><h2>Sa\'yo na ang unit na ito.</h2><p>Na-verify na ang downpayment mo para sa <b>'+esc(o.code)+'</b>. Imemessage ka namin para sa susunod na steps.</p>'+(C.MESSENGER?'<a class="btn l" target="_blank" rel="noopener" href="'+esc(mUrl(o))+'">Message us</a>':'')+'</div>';
+function goneHtml(o,paid){if(mine(o.code))return '<div class="ogone ok"><div class="gb">💪</div><h2>This unit is yours!</h2><p>Your downpayment for <b>'+esc(o.code)+'</b> is verified. We will message you for the next steps.</p>'+(C.MESSENGER?'<a class="btn l" target="_blank" rel="noopener" href="'+esc(mUrl(o))+'">Message us</a>':'')+'</div>';
   var sl=similar(o).slice(0,3);
-  return '<div class="ogone"><div class="gb">😱</div><h2>Oh no! Naunahan ka na.</h2><p>May buyer na na-verify ang downpayment para sa <b>'+esc(o.code)+'</b> ('+esc(nice(model(o)))+'). Isang unit lang kasi bawat isa.</p>'+
-   (paid?'<div class="opaid">Nakapag-DP ka na? Walang problema. Ililipat namin ang DP mo sa ibang unit o ibabalik namin. Mag-message lang po kasama ang screenshot.</div>':'')+
-   '<h3>Kapareho nito na available pa</h3><div class="ogl">'+(sl.length?sl.map(function(x){return '<button class="ogi" data-goto="'+esc(x.code)+'"><img src="img/t/'+esc(x.code)+'-F.jpg" alt="" onerror="this.style.visibility=\'hidden\'"><span><b>'+esc(nice(model(x)))+'</b><small>'+esc(specs(x))+'</small><i>'+(num(x)?peso(num(x)):'')+'</i></span><em>Tingnan →</em></button>'}).join(''):'<p class="ps">Wala pang kapareho ngayon. Mag-message po kayo at hahanapan namin kayo.</p>')+'</div>'+
-   '<a class="btn p" href="reco.html?like='+encodeURIComponent(o.code)+'">Ipakita pa ang ibang options</a>'+(C.MESSENGER?'<a class="btn l" target="_blank" rel="noopener" href="'+esc(mUrl(null))+'">Hanapan ako sa Messenger</a>':'')+'</div>'}
+  return '<div class="ogone"><div class="gb">😱</div><h2>Oh no! Naunahan ka na.</h2><p><b>'+esc(o.code)+'</b> ('+esc(nice(model(o)))+') is now sold. Another buyer got their downpayment verified first. One unit lang kasi each.</p>'+
+   (paid?'<div class="opaid">Already sent a DP? No worries. We will move it to another unit or refund it. Just message us with your screenshot.</div>':'')+
+   '<h3>Similar phones, still available</h3><div class="ogl">'+(sl.length?sl.map(function(x){return '<button class="ogi" data-goto="'+esc(x.code)+'"><img src="img/t/'+esc(x.code)+'-F.jpg" alt="" onerror="this.style.visibility=\'hidden\'"><span><b>'+esc(nice(model(x)))+'</b><small>'+esc(specs(x))+'</small><i>'+(num(x)?peso(num(x)):'')+'</i></span><em>View →</em></button>'}).join(''):'<p class="ps">No similar phone right now. Message us and we will find one for you.</p>')+'</div>'+
+   '<a class="btn p" href="reco.html?like='+encodeURIComponent(o.code)+'">See more options</a>'+(C.MESSENGER?'<a class="btn l" target="_blank" rel="noopener" href="'+esc(mUrl(null))+'">Ask us on Messenger</a>':'')+'</div>'}
 window.KA_GONE=goneHtml;
 document.addEventListener('click',function(e){var g=e.target.closest&&e.target.closest('[data-goto]');if(!g)return;e.preventDefault();var o=ALL.find(function(x){return x.code===g.dataset.goto});[].forEach.call(document.querySelectorAll('.pp.ord'),function(z){z.remove()});if(o)open(o)});
 function soldMark(pp){if(!pp||pp.querySelector('.ogone'))return;var k=pp.getAttribute('data-code'),o=k&&(ALL.find(function(x){return x.code===k})||FULLC[k]);if(!o)return;var cta=pp.querySelector('.cta');var b=document.createElement('div');b.innerHTML=goneHtml(o,false);b=b.firstChild;if(cta){cta.parentNode.insertBefore(b,cta);cta.style.display='none'}else pp.appendChild(b);[].forEach.call(pp.querySelectorAll('[data-a=reserve],.btn.get'),function(x){x.style.display='none'});var dk=pp.querySelector('.dock');if(dk)dk.style.display='none'}

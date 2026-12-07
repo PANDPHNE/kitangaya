@@ -158,7 +158,14 @@ footer h3{margin:16px 0 6px;font-size:1rem;color:var(--lime)}footer ol{margin:0;
 .o3d{perspective:900px;margin:4px 0 12px}.o3in{transform:rotateX(4deg) rotateY(-6deg);transform-style:preserve-3d;transition:transform .25s ease-out;background:linear-gradient(155deg,#fff,#F3EFE7);border-radius:20px;padding:12px;
  box-shadow:0 1px 0 #fff inset,0 18px 40px -12px rgba(11,61,46,.35),0 4px 10px rgba(0,0,0,.06)}
 .o3in .oitem{transform:translateZ(30px)}.o3in .oitem img{box-shadow:0 12px 24px -8px rgba(0,0,0,.35)}.o3in .otrust{transform:translateZ(18px)}
-.ord .obox,.ord .odp,.ord .ourge{box-shadow:0 10px 24px -14px rgba(11,61,46,.35),0 2px 6px rgba(0,0,0,.05)}
+.ord .obox,.ord .odp,.ord .ophs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;transform:translateZ(22px)}.ophs a{position:relative;display:block}.ophs img{display:block;width:100%;aspect-ratio:4/5;max-height:220px;object-fit:cover;border-radius:12px;background:#E9E3D9;box-shadow:0 8px 18px -8px rgba(0,0,0,.35)}.ophs span{position:absolute;left:8px;bottom:8px;background:rgba(11,61,46,.85);color:#fff;font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:99px}
+.ocond{list-style:none;margin:0;padding:0;display:grid;gap:6px}.ocond li{position:relative;padding:8px 10px 8px 30px;background:#FFF7E6;border-radius:10px;font-weight:600;font-size:.92rem}
+.ocond li:before{content:"";position:absolute;left:11px;top:14px;width:8px;height:8px;border-radius:50%;background:#D98A00}.ocond.ok li{background:#EEF6E0;color:var(--g)}.ocond.ok li:before{background:#22A559}
+.obox h3 small{font-weight:600;color:var(--mut);font-size:.8rem}
+.otnci{width:100%;height:60vh;border:1px solid var(--line);border-radius:12px;margin-top:8px;background:#fff}
+.ochk.big{display:flex;gap:10px;align-items:flex-start;margin-top:12px;background:#F4F8EE;border:2px solid #CFE3B8;border-radius:12px;padding:12px;font-size:.92rem;line-height:1.4;cursor:pointer}.ochk.big input{width:22px;height:22px;flex:0 0 22px;margin-top:1px;accent-color:#0B3D2E}
+.nsold{max-width:420px;margin:0 auto;text-align:center;line-height:1.5}.nsold p{margin:8px 0 14px;color:var(--mut)}.nsb{display:inline-block;background:#C62828;color:#fff;font-weight:800;letter-spacing:.08em;padding:4px 12px;border-radius:99px;margin:0 8px 6px 0;font-size:.8rem}.nsb.no{background:#6B6B6B}
+.ourge{box-shadow:0 10px 24px -14px rgba(11,61,46,.35),0 2px 6px rgba(0,0,0,.05)}
 .ord .odp{background:linear-gradient(160deg,#145440,#0B3D2E);box-shadow:0 16px 30px -12px rgba(11,61,46,.6)}
 .ord .btn.p{box-shadow:0 6px 0 #062A1F,0 12px 20px -8px rgba(0,0,0,.35);transform:translateY(-2px);transition:transform .08s,box-shadow .08s}.ord .btn.p:active{transform:translateY(2px);box-shadow:0 2px 0 #062A1F}
 .oflip{animation:oflip .45s cubic-bezier(.2,.8,.2,1)}@keyframes oflip{from{opacity:0;transform:rotateY(-14deg) translateX(30px)}to{opacity:1;transform:none}}
@@ -229,7 +236,7 @@ a.hbtn{text-decoration:none;display:inline-flex;align-items:center}
  <div class="trust" id="trust"></div>
 </div></header>
 <div class="sbar"><div class="wrap"><form class="srch" id="sf" role="search">
- <div class="sbox"><label class="vh" for="q">Search phones</label><input id="q" type="search" placeholder="Model, code or condition · e.g. S23 Ultra, KA1234, no issue" autocomplete="off" enterkeyhint="search"><button type="submit" aria-label="Search">Search</button></div>
+ <div class="sbox"><label class="vh" for="q">Search phones</label><input id="q" type="search" placeholder="Model, code, IMEI or condition · e.g. S23 Ultra, KA1234" autocomplete="off" enterkeyhint="search"><button type="submit" aria-label="Search">Search</button></div>
  <label class="vh" for="so">Sort</label><select id="so"><option value="best">Best match</option><option value="lo">Lowest price</option><option value="hi">Highest price</option><option value="new">Newest</option></select>
 </form></div></div>
 <main class="wrap">
